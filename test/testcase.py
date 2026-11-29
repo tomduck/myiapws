@@ -20,6 +20,7 @@
 
 import unittest
 
+import numpy
 import numpy.testing
 
 
@@ -30,3 +31,32 @@ class TestCase(unittest.TestCase):
         """Asserts scalars or arrays actual and desired are close, i.e.,
         |actual - desired| <= atol + rtol*|desired| elementwise."""
         numpy.testing.assert_allclose(actual, desired, rtol=rtol, atol=atol)
+
+    def assert_return_types(self, func, *args):
+        """Asserts func returns a float when every arg is a scalar, and
+        otherwise an array with the broadcast shape of the args.  The args
+        are scalars at which func is valid; every result must equal the
+        scalar one.  A func returning a tuple (e.g., rhosat) is checked
+        element by element."""
+
+        desired = func(*args)
+
+        def check(ret, shape):
+            rets = ret if isinstance(ret, tuple) else (ret,)
+            desireds = desired if isinstance(desired, tuple) else (desired,)
+            for r, d in zip(rets, desireds):
+                if shape is None:
+                    self.assertIs(type(r), float)
+                else:
+                    self.assertIsInstance(r, numpy.ndarray)
+                    self.assertEqual(r.shape, shape)
+                self.assert_close(r, d)
+
+        check(desired, None)
+        check(func(*[numpy.float64(x) for x in args]), None)
+        check(func(*[[x] for x in args]), (1,))
+        for shape in [(), (1,), (3,), (2, 3)]:
+            check(func(*[numpy.full(shape, x) for x in args]), shape)
+        if len(args) > 1:  # Broadcast a scalar with an array
+            check(func(args[0], *[numpy.full((2, 3), x) for x in args[1:]]),
+                  (2, 3))

@@ -120,6 +120,13 @@ class Test_public(TestCase):
                           rtol=1.e-4)
 
 
+    def test_return_types(self):
+        """Tests that scalar input gives a float, and array input an array."""
+        for func in [psat, dpdT, rhosat_liquid, rhosat_vapor, hsat_liquid,
+                     hsat_vapor, ssat_liquid, ssat_vapor]:
+            with self.subTest(func=func.__name__):
+                self.assert_return_types(func, 300.)
+
 class Test_private(TestCase):
     """Tests private functions."""
 

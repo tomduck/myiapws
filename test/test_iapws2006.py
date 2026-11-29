@@ -144,6 +144,12 @@ class Test_public(TestCase):
                            0.886060982687e-10])
 
 
+    def test_return_types(self):
+        """Tests that scalar input gives a float, and array input an array."""
+        for func in [g, rho, s, cp, h, u, f, alpha, beta, kappa_T, kappa_S]:
+            with self.subTest(func=func.__name__):
+                self.assert_return_types(func, 260., 101325.)
+
 class Test_private(TestCase):
     """Tests the private API."""
 

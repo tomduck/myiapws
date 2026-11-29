@@ -44,16 +44,25 @@ F = TypeVar('F', bound=Callable[..., Any])
 # pylint: disable=redefined-builtin
 sum = functools.partial(numpy.sum, axis=-1, keepdims=True)
 
-def isscalar(x: ArrayLike) -> bool:
-    """Determines if value is a scalar."""
-    return numpy.isscalar(x) or numpy.asarray(x).shape in [(), (1,)]
+def isscalar(x: object) -> bool:
+    """Determines if value is a scalar (a number, not an array or sequence).
+
+    Arrays of any shape, including 0-d and one-element arrays, are not
+    scalars, so that array input always gives array output.
+    """
+    return bool(numpy.isscalar(x))
 
 def asscalar(x: ArrayLike) -> float:
-    """Returns value as a scalar."""
-    return numpy.asarray(x).item()
+    """Returns a one-element value as a Python float."""
+    return float(numpy.asarray(x).item())
 
 def arrayfunc(func: Callable[..., FloatOrArray]) -> Callable[..., Any]:
     """Decorator to adapt functions for array input.
+
+    Each arg is converted to a float array with an extra trailing axis (for
+    the terms of the IAPWS series), and that axis is removed from the result.
+    The result is a float if every arg is a scalar, and otherwise an array
+    with the broadcast shape of the args.
 
     The decorated function's public signature is given by @overload stubs
     above it, which are what type checkers show to callers.
@@ -62,10 +71,9 @@ def arrayfunc(func: Callable[..., FloatOrArray]) -> Callable[..., Any]:
     @functools.wraps(func)
     def wrapper(*args: FloatOrArrayLike) -> FloatOrArray:
         """Wrapper for multi-variable input, single variable output."""
-        xs = [x if numpy.isscalar(x) else numpy.expand_dims(x, -1) \
-              for x in args]
-        ret = func(*xs)
-        return asscalar(ret) if isscalar(ret) else numpy.squeeze(ret)
+        xs = [numpy.expand_dims(numpy.asarray(x, float), -1) for x in args]
+        ret = numpy.squeeze(func(*xs), -1)
+        return asscalar(ret) if all(isscalar(x) for x in args) else ret
     wrapper.__name__ = func.__name__
 
     return wrapper
@@ -73,6 +81,7 @@ def arrayfunc(func: Callable[..., FloatOrArray]) -> Callable[..., Any]:
 def asarrays(func: Callable[..., FloatOrArray]) -> Callable[..., Any]:
     """Decorator to convert sequence args to numpy float arrays.
 
+    The result is a float if every arg is a scalar, and otherwise an array.
     As for arrayfunc(), the decorated function's public signature is given by
     @overload stubs above it.
     """
@@ -80,7 +89,9 @@ def asarrays(func: Callable[..., FloatOrArray]) -> Callable[..., Any]:
     @functools.wraps(func)
     def wrapper(*args: FloatOrArrayLike) -> FloatOrArray:
         """Wrapper that passes scalars through and converts other args."""
-        return func(*[x if numpy.isscalar(x) else numpy.asarray(x, float)
-                      for x in args])
+        ret = func(*[x if isscalar(x) else numpy.asarray(x, float)
+                     for x in args])
+        return asscalar(ret) if all(isscalar(x) for x in args) else \
+          numpy.asarray(ret)
 
     return wrapper

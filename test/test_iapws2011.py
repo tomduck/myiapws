@@ -56,5 +56,13 @@ class Test_public(TestCase):
         self.assert_close(psubl_ice_Ih(230), 8.94735, rtol=1.e-6)
 
 
+    def test_return_types(self):
+        """Tests that scalar input gives a float, and array input an array."""
+        for func, T in [(pmelt_ice_Ih, 260.), (pmelt_ice_III, 254.),
+                        (pmelt_ice_V, 265.), (pmelt_ice_VI, 320.),
+                        (pmelt_ice_VII, 550.), (psubl_ice_Ih, 230.)]:
+            with self.subTest(func=func.__name__):
+                self.assert_return_types(func, T)
+
 if __name__ == '__main__':
     unittest.main()

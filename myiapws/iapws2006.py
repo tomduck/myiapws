@@ -277,4 +277,4 @@ _r2pp = _r2k[2]*2/pt**2  # Second partial derivative of r2 wrt p
 def _r(p: FloatOrArray) -> NDArray[numpy.complexfloating]:
     """Coefficient r from Table 2 in [1]."""
     r2 = _r2(p)
-    return numpy.array([numpy.zeros_like(r2) + _r1, r2]).T.squeeze()
+    return numpy.concatenate([numpy.zeros_like(r2) + _r1, r2], axis=-1)

@@ -100,7 +100,7 @@ def _critical_value(v: float | None) -> Callable[[F], F]:
             # (v is not None here, since otherwise the error was raised above)
             if mask.any() and v is not None:
                 ret = numpy.where(mask, v, ret)
-            return util.asscalar(ret) if util.isscalar(ret) else ret
+            return ret
 
         wrapper.__name__ = func.__name__
         return cast(F, wrapper)
@@ -322,8 +322,9 @@ def rhosat(T: FloatOrArrayLike) -> tuple[FloatOrArray, FloatOrArray]:
     # This function does its own array and critical point management (rather
     # than by using decorators) because of its unique trace
 
-    T = numpy.asarray(T, float)  # Allows sequences of temperatures
-    T = T if util.isscalar(T) else numpy.expand_dims(T, -1)
+    # Add a trailing axis for the series terms, as util.arrayfunc does
+    scalar = util.isscalar(T)
+    T = numpy.expand_dims(numpy.asarray(T, float), -1)
 
     # Although the method of [3] can be applied below the triple-point
     # temperature, it produces incorrect results.  I calculated pressures
@@ -340,8 +341,6 @@ def rhosat(T: FloatOrArrayLike) -> tuple[FloatOrArray, FloatOrArray]:
     # to be accurate near the critical point.
     dp = iapws1992.rhosat_liquid(T)/rhoc
     dpp = iapws1992.rhosat_vapor(T)/rhoc
-    if util.isscalar(dpp):
-        dpp = util.asscalar(dpp)
 
     tau = Tc/T
 
@@ -368,11 +367,11 @@ def rhosat(T: FloatOrArrayLike) -> tuple[FloatOrArray, FloatOrArray]:
     if not flag:
         raise RuntimeError('Saturation calculation not converging')
 
-    rhol = numpy.where(mask, rhoc, dp*rhoc)
-    rhov = numpy.where(mask, rhoc, dpp*rhoc)
-    return util.asscalar(rhol) if util.isscalar(rhol) else \
-      rhol.squeeze(), \
-      util.asscalar(rhov) if util.isscalar(rhov) else rhov.squeeze()
+    rhol = numpy.squeeze(numpy.where(mask, rhoc, dp*rhoc), -1)
+    rhov = numpy.squeeze(numpy.where(mask, rhoc, dpp*rhoc), -1)
+    if scalar:
+        return util.asscalar(rhol), util.asscalar(rhov)
+    return rhol, rhov
 
 
 ## Identities ##

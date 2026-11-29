@@ -58,12 +58,13 @@ def _validate(func: Callable[..., FloatOrArray]) -> Callable[..., Any]:
     @functools.wraps(func)
     def decorate(T: float | FloatArrayLike) -> FloatOrArray:
         """Decorator to validates args."""
+        scalar = util.isscalar(T)
         T = numpy.asarray(T, float)  # Allows sequences of temperatures
         if numpy.logical_or(T < 273.16, T > Tc).any():
             msg = '273.16 <= T <= 647.096 K for water vapor saturation line'
             raise ValueError(msg)
         ret = func(T)
-        return util.asscalar(ret) if util.isscalar(ret) else ret
+        return util.asscalar(ret) if scalar else numpy.asarray(ret)
     decorate.__name__ = func.__name__
 
     return decorate

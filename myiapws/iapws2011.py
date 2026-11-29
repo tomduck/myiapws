@@ -42,17 +42,18 @@ from typing import overload
 
 import numpy
 
-from .util import FloatArray, FloatArrayLike, FloatOrArray, FloatOrArrayLike
+from . import util
+from .util import FloatArray, FloatArrayLike, FloatOrArray
 
 @overload
 def pmelt_ice_Ih(T: float) -> float: ...
 @overload
 def pmelt_ice_Ih(T: FloatArrayLike) -> FloatArray: ...
-def pmelt_ice_Ih(T: FloatOrArrayLike) -> FloatOrArray:
+@util.arrayfunc
+def pmelt_ice_Ih(T: FloatOrArray) -> FloatOrArray:
     """Ice Ih melting pressure (Pa) at temperature T (K).
     251.165 <= T <= 273.16 K"""
 
-    T = numpy.array(T)
     if not numpy.logical_and(251.165 <= T, T <= 273.16).all():
         raise ValueError('251.165 <= T <= 273.16 K for ice Ih melting line')
 
@@ -71,11 +72,11 @@ def pmelt_ice_Ih(T: FloatOrArrayLike) -> FloatOrArray:
 def pmelt_ice_III(T: float) -> float: ...
 @overload
 def pmelt_ice_III(T: FloatArrayLike) -> FloatArray: ...
-def pmelt_ice_III(T: FloatOrArrayLike) -> FloatOrArray:
+@util.arrayfunc
+def pmelt_ice_III(T: FloatOrArray) -> FloatOrArray:
     """Ice III melting pressure (Pa) at temperature T (K).
     251.165 <= T <= 256.164"""
 
-    T = numpy.array(T)
     if not numpy.logical_and(251.165 <= T, T <= 256.164).all():
         raise ValueError('251.165 <= T <= 256.164 K for ice III melting line')
 
@@ -91,11 +92,11 @@ def pmelt_ice_III(T: FloatOrArrayLike) -> FloatOrArray:
 def pmelt_ice_V(T: float) -> float: ...
 @overload
 def pmelt_ice_V(T: FloatArrayLike) -> FloatArray: ...
-def pmelt_ice_V(T: FloatOrArrayLike) -> FloatOrArray:
+@util.arrayfunc
+def pmelt_ice_V(T: FloatOrArray) -> FloatOrArray:
     """Ice V melting pressure (Pa) at temperature T (K).
     256.164 <= T <= 273.31"""
 
-    T = numpy.array(T)
     if not numpy.logical_and(256.164 <= T, T <= 273.31).all():
         raise ValueError('256.164 <= T <= 273.31 for ice V melting line')
 
@@ -111,11 +112,11 @@ def pmelt_ice_V(T: FloatOrArrayLike) -> FloatOrArray:
 def pmelt_ice_VI(T: float) -> float: ...
 @overload
 def pmelt_ice_VI(T: FloatArrayLike) -> FloatArray: ...
-def pmelt_ice_VI(T: FloatOrArrayLike) -> FloatOrArray:
+@util.arrayfunc
+def pmelt_ice_VI(T: FloatOrArray) -> FloatOrArray:
     """Ice VI melting pressure (Pa) at temperature T (K).
     273.31 <= T <= 355"""
 
-    T = numpy.array(T)
     if not numpy.logical_and(273.31 <= T, T <= 355).all():
         raise ValueError('273.31 <= T <= 355 for ice VI melting line')
 
@@ -131,11 +132,11 @@ def pmelt_ice_VI(T: FloatOrArrayLike) -> FloatOrArray:
 def pmelt_ice_VII(T: float) -> float: ...
 @overload
 def pmelt_ice_VII(T: FloatArrayLike) -> FloatArray: ...
-def pmelt_ice_VII(T: FloatOrArrayLike) -> FloatOrArray:
+@util.arrayfunc
+def pmelt_ice_VII(T: FloatOrArray) -> FloatOrArray:
     """Ice VII melting pressure (Pa) at temperature T (K).
     355 <= T <= 715"""
 
-    T = numpy.array(T)
     if not numpy.logical_and(355 <= T, T <= 715).all():
         raise ValueError('355 <= T <= 715 for ice VII melting line')
 
@@ -153,11 +154,11 @@ def pmelt_ice_VII(T: FloatOrArrayLike) -> FloatOrArray:
 def psubl_ice_Ih(T: float) -> float: ...
 @overload
 def psubl_ice_Ih(T: FloatArrayLike) -> FloatArray: ...
-def psubl_ice_Ih(T: FloatOrArrayLike) -> FloatOrArray:
+@util.arrayfunc
+def psubl_ice_Ih(T: FloatOrArray) -> FloatOrArray:
     """Ice Ih sublimation pressure (Pa) at temperature T (K).
     50 <= T <= 273.16 K"""
 
-    T = numpy.array(T)
     if not numpy.logical_and(50. <= T, T <= 273.16).all():
         raise ValueError('50 <= T <= 273.16 K for ice sublimation line')
 
