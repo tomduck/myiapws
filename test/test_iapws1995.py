@@ -49,7 +49,9 @@ import numpy
 from myiapws import iapws1995
 from myiapws.iapws1995 import *
 
-from testcase import TestCase
+# pylint classifies this local module as third party when run from the
+# repository root, and as first party when run from test/
+from testcase import TestCase  # pylint: disable=wrong-import-order
 
 class Test_public(TestCase):
     """Tests the public API."""
@@ -377,7 +379,6 @@ class Test_public(TestCase):
 
     def test_C(self):
         """Tests third virial coefficient, C(T)."""
-        pass
 
 
     # pylint: disable=too-many-statements

@@ -37,11 +37,13 @@ References:
 
 # pylint: disable=invalid-name
 
+from typing import overload
+
 import numpy
 from numpy.typing import NDArray
 
 from . import util
-from .util import FloatOrArray
+from .util import FloatArray, FloatOrArray, FloatOrArrayLike
 
 # The r coefficients of the Gibbs potential (Table 2 in [1]) are complex
 ComplexOrArray = complex | NDArray[numpy.complexfloating]
@@ -58,56 +60,100 @@ p0 = 101325   # Normal pressure (Pa)
 
 # IAPWS 2006 equations (Table 3 in [1])
 
+@overload
+def g(T: float, p: float) -> float: ...
+@overload
+def g(T: FloatOrArrayLike, p: FloatOrArrayLike) -> FloatArray: ...
 @util.arrayfunc
 def g(T: FloatOrArray, p: FloatOrArray) -> FloatOrArray:
     """Gibbs potential (J/kg)."""
     return _g(T, p)
 
+@overload
+def rho(T: float, p: float) -> float: ...
+@overload
+def rho(T: FloatOrArrayLike, p: FloatOrArrayLike) -> FloatArray: ...
 @util.arrayfunc
 def rho(T: FloatOrArray, p: FloatOrArray) -> FloatOrArray:
     """Density (kg/m^3)."""
     return 1/_gp(T, p)
 
+@overload
+def s(T: float, p: float) -> float: ...
+@overload
+def s(T: FloatOrArrayLike, p: FloatOrArrayLike) -> FloatArray: ...
 @util.arrayfunc
 def s(T: FloatOrArray, p: FloatOrArray) -> FloatOrArray:
     """Entropy (J/kg/K)."""
     return -_gT(T, p)
 
+@overload
+def cp(T: float, p: float) -> float: ...
+@overload
+def cp(T: FloatOrArrayLike, p: FloatOrArrayLike) -> FloatArray: ...
 @util.arrayfunc
 def cp(T: FloatOrArray, p: FloatOrArray) -> FloatOrArray:
     """Isobaric heat capacity (J/kg/K)."""
     return -T*_gTT(T, p)
 
+@overload
+def h(T: float, p: float) -> float: ...
+@overload
+def h(T: FloatOrArrayLike, p: FloatOrArrayLike) -> FloatArray: ...
 @util.arrayfunc
 def h(T: FloatOrArray, p: FloatOrArray) -> FloatOrArray:
     """Enthalpy (J/kg)."""
     return _g(T, p) - (T*_gT(T, p))
 
+@overload
+def u(T: float, p: float) -> float: ...
+@overload
+def u(T: FloatOrArrayLike, p: FloatOrArrayLike) -> FloatArray: ...
 @util.arrayfunc
 def u(T: FloatOrArray, p: FloatOrArray) -> FloatOrArray:
     """Internal energy (J/kg)."""
     return _g(T, p) - T*_gT(T, p) - p*_gp(T, p)
 
+@overload
+def f(T: float, p: float) -> float: ...
+@overload
+def f(T: FloatOrArrayLike, p: FloatOrArrayLike) -> FloatArray: ...
 @util.arrayfunc
 def f(T: FloatOrArray, p: FloatOrArray) -> FloatOrArray:
     """Helmholtz potential (J/kg)."""
     return _g(T, p) - p*_gp(T, p)
 
+@overload
+def alpha(T: float, p: float) -> float: ...
+@overload
+def alpha(T: FloatOrArrayLike, p: FloatOrArrayLike) -> FloatArray: ...
 @util.arrayfunc
 def alpha(T: FloatOrArray, p: FloatOrArray) -> FloatOrArray:
     """Volumetric thermal expansion coefficient (/K)."""
     return _gTp(T, p)/_gp(T, p)
 
+@overload
+def beta(T: float, p: float) -> float: ...
+@overload
+def beta(T: FloatOrArrayLike, p: FloatOrArrayLike) -> FloatArray: ...
 @util.arrayfunc
 def beta(T: FloatOrArray, p: FloatOrArray) -> FloatOrArray:
     """Pressure coefficient (Pa/K)."""
     return -_gTp(T, p)/_gpp(T, p)
 
+@overload
+def kappa_T(T: float, p: float) -> float: ...
+@overload
+def kappa_T(T: FloatOrArrayLike, p: FloatOrArrayLike) -> FloatArray: ...
 @util.arrayfunc
 def kappa_T(T: FloatOrArray, p: FloatOrArray) -> FloatOrArray:
     """Isothermal compressibility (/Pa)"""
     return -_gpp(T, p)/_gp(T, p)
 
+@overload
+def kappa_S(T: float, p: float) -> float: ...
+@overload
+def kappa_S(T: FloatOrArrayLike, p: FloatOrArrayLike) -> FloatArray: ...
 @util.arrayfunc
 def kappa_S(T: FloatOrArray, p: FloatOrArray) -> FloatOrArray:
     """Isentropic compressibility (/Pa)"""

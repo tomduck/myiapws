@@ -38,7 +38,7 @@ path = parser.parse_args().path
 
 
 fig = pyplot.figure(figsize=(4, 4))
-fig.set_tight_layout(True)
+fig.set_layout_engine('tight')
 
 T0 = 273.15  # Temperature conversion offset
 
@@ -124,7 +124,7 @@ Ts = [numpy.linspace(273.12, 273.16, 100),
       numpy.linspace(273.16, 273.20, 100)]
 
 # Axes
-ax_inset = fig.add_axes([0.6, 0.25, 0.3, 0.2])
+ax_inset = fig.add_axes((0.6, 0.25, 0.3, 0.2))
 
 # Coexistence curves
 for p, T in zip(ps, Ts):

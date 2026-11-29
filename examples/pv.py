@@ -136,8 +136,8 @@ rhosat_solid2 = iapws2006.rho(Ts_, p)
 
 ## Plotting ##
 
-fig = pyplot.figure(figsize=[4, 2.8])
-fig.set_tight_layout(True)
+fig = pyplot.figure(figsize=(4, 2.8))
+fig.set_layout_engine('tight')
 
 # Isotherms
 for p, T, rho in zip(ps, Ts, rhos):
@@ -183,16 +183,16 @@ for p, T, rho in zip(ps, Ts, rhos):
         pyplot.text(x, y*0.9, s, size=8, color='k', ha='center', va='center',
                     bbox=bbox)
 ax.annotate(r'$T_\mathrm{c}$', xy=(0.012, 2e7), xytext=(0.03, 2e8),
-            arrowprops=dict(facecolor='black', shrink=0.0, width=0.1,
-                            headwidth=2, headlength=2), size=8)
+            arrowprops={'facecolor': 'black', 'shrink': 0.0, 'width': 0.1,
+                        'headwidth': 2, 'headlength': 2}, size=8)
 ax.annotate(r'1000 $\mathregular{^{\circ}C}$', xy=(0.08, 0.9e7),
             xytext=(0.16, 5e7),
-            arrowprops=dict(facecolor='black', shrink=0.0, width=0.1,
-                            headwidth=2, headlength=2), size=8)
+            arrowprops={'facecolor': 'black', 'shrink': 0.0, 'width': 0.1,
+                        'headwidth': 2, 'headlength': 2}, size=8)
 ax.annotate(r'2300 $\mathregular{^{\circ}C}$', xy=(0.66, 2.4e6),
             xytext=(1, 7.2e6),
-            arrowprops=dict(facecolor='black', shrink=0.0, width=0.1,
-                            headwidth=2, headlength=2), size=8)
+            arrowprops={'facecolor': 'black', 'shrink': 0.0, 'width': 0.1,
+                        'headwidth': 2, 'headlength': 2}, size=8)
 
 
 if path:

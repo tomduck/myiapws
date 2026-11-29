@@ -22,6 +22,8 @@
 normal pressure."""
 
 # pylint: disable=invalid-name
+# Each example is a standalone script, so shared setup code is repeated
+# pylint: disable=duplicate-code
 
 import argparse
 
@@ -56,8 +58,8 @@ cp = iapws1995.cp(rho, T)
 
 ## Plotting ##
 
-fig = pyplot.figure(figsize=[4, 2.8])
-fig.set_tight_layout(True)
+fig = pyplot.figure(figsize=(4, 2.8))
+fig.set_layout_engine('tight')
 
 pyplot.plot(T-273.15, cp, 'k-', linewidth=1)
 pyplot.xlabel(r'Temperature ($\mathrm{^{\circ}C}$)')

@@ -21,8 +21,11 @@
 """Temperature-entropy isobars for liquid water and vapour."""
 
 # pylint: disable=invalid-name
+# Each example is a standalone script, so shared setup code is repeated
+# pylint: disable=duplicate-code
 
 import argparse
+from typing import cast
 
 import numpy
 from scipy.optimize import newton, brentq
@@ -56,7 +59,8 @@ def Tsat(p):
     if p > iapws1995.pc:
         msg = 'p < pc for water vapor saturation line'
         raise ValueError(msg)
-    return brentq(lambda T_: iapws1992.psat(T_)-p, iapws1995.Tt, iapws1995.Tc)
+    return cast(float, brentq(lambda T_: iapws1992.psat(T_)-p,
+                              iapws1995.Tt, iapws1995.Tc))
 
 # Determine the piecewise isobars.  Obtain the gas/vapor segments first,
 # followed by the liquid segments.  We don't need to obtain data in the mixed
@@ -111,6 +115,7 @@ for i, p in enumerate(ps):
     # result as the next estimate
     rho = []
     for T_ in T[::-1]:
+        # pylint: disable=cell-var-from-loop, undefined-loop-variable
         rho.append(newton(lambda rho_: iapws1995.p(rho_, T_)-p, rhoest))
         rhoest = rho[-1]
     rho = numpy.array(rho)[::-1]
@@ -123,23 +128,23 @@ for i, p in enumerate(ps):
     Ts[i] = numpy.concatenate((T, Ts[i]))
 
 # Saturation curves: liquid-vapor
-Tsat = numpy.linspace(iapws1995.Tt, iapws1995.Tc, 100)
-ssat_liquid = iapws1992.ssat_liquid(Tsat)
-ssat_vapor = iapws1992.ssat_vapor(Tsat)
+Tsat_curve = numpy.linspace(iapws1995.Tt, iapws1995.Tc, 100)
+ssat_liquid = iapws1992.ssat_liquid(Tsat_curve)
+ssat_vapor = iapws1992.ssat_vapor(Tsat_curve)
 
 
 ## Plotting ##
 
-fig = pyplot.figure(figsize=[4, 2.8])
-fig.set_tight_layout(True)
+fig = pyplot.figure(figsize=(4, 2.8))
+fig.set_layout_engine('tight')
 
 # Isobars
 for s, T in zip(ss, Ts):
     pyplot.plot(s/1000, T, 'k-', linewidth=1)
 
 # Saturation curves
-pyplot.plot(ssat_vapor/1000, Tsat, 'k--', linewidth=1)
-pyplot.plot(ssat_liquid/1000, Tsat, 'k--', linewidth=1)
+pyplot.plot(ssat_vapor/1000, Tsat_curve, 'k--', linewidth=1)
+pyplot.plot(ssat_liquid/1000, Tsat_curve, 'k--', linewidth=1)
 
 # Isobar labels
 for p, s, T in zip(ps, ss, Ts):
@@ -149,8 +154,7 @@ for p, s, T in zip(ps, ss, Ts):
         i = numpy.searchsorted(s, iapws1995.sc)
         x = (s[i-1]+s[i])/2
         y = T[i-1]
-        label = '%.0f MPa'%(p/1e6) if p/1e6 >= 1 else \
-          '%.0f kPa'%(p/1e3)
+        label = f'{p/1e6:.0f} MPa' if p/1e6 >= 1 else f'{p/1e3:.0f} kPa'
     elif p == 1.01*iapws1995.pc:
         x = 6000
         y = 750
@@ -171,6 +175,8 @@ for p, s, T in zip(ps, ss, Ts):
         y = 750
         rotation = 68
         label = r'2000 MPa'
+    else:
+        raise ValueError(f'No label position for the {p/1e6:g} MPa isobar')
 
     pyplot.text(x/1000, y, label, size=8, color='k', ha='center', va='center',
                 bbox=bbox, horizontalalignment='center',

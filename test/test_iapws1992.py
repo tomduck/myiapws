@@ -41,7 +41,9 @@ import numpy
 from myiapws import iapws1992
 from myiapws.iapws1992 import *
 
-from testcase import TestCase
+# pylint classifies this local module as third party when run from the
+# repository root, and as first party when run from test/
+from testcase import TestCase  # pylint: disable=wrong-import-order
 
 
 class Test_public(TestCase):

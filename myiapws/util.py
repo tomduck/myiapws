@@ -21,17 +21,21 @@
 """Utility functions for myiapws."""
 
 import functools
-from collections.abc import Callable
-from typing import Any, TypeVar, cast
+from collections.abc import Callable, Sequence
+from typing import Any, TypeVar
 
 import numpy
 from numpy.typing import ArrayLike, NDArray
 
 # pylint: disable=invalid-name
 
-# Type aliases: public functions work elementwise on floats or numpy arrays
+# Type aliases.  Public functions work elementwise on floats or arrays.  Each
+# is overloaded so that float input gives float output, and array input
+# (a numpy array or a sequence of numbers) gives numpy array output.
 FloatArray = NDArray[numpy.floating]
 FloatOrArray = float | FloatArray
+FloatArrayLike = Sequence[float] | NDArray[numpy.floating | numpy.integer]
+FloatOrArrayLike = float | FloatArrayLike
 
 # Type variable for decorators that preserve the decorated function's signature
 F = TypeVar('F', bound=Callable[..., Any])
@@ -48,16 +52,35 @@ def asscalar(x: ArrayLike) -> float:
     """Returns value as a scalar."""
     return numpy.asarray(x).item()
 
-def arrayfunc(func: F) -> F:
-    """Decorator to adapt functions for array input."""
+def arrayfunc(func: Callable[..., FloatOrArray]) -> Callable[..., Any]:
+    """Decorator to adapt functions for array input.
+
+    The decorated function's public signature is given by @overload stubs
+    above it, which are what type checkers show to callers.
+    """
 
     @functools.wraps(func)
-    def wrapper(*args: FloatOrArray) -> FloatOrArray:
+    def wrapper(*args: FloatOrArrayLike) -> FloatOrArray:
         """Wrapper for multi-variable input, single variable output."""
         xs = [x if numpy.isscalar(x) else numpy.expand_dims(x, -1) \
               for x in args]
         ret = func(*xs)
-        return asscalar(ret) if numpy.isscalar(ret) else ret.squeeze()
+        return asscalar(ret) if isscalar(ret) else numpy.squeeze(ret)
     wrapper.__name__ = func.__name__
 
-    return cast(F, wrapper)
+    return wrapper
+
+def asarrays(func: Callable[..., FloatOrArray]) -> Callable[..., Any]:
+    """Decorator to convert sequence args to numpy float arrays.
+
+    As for arrayfunc(), the decorated function's public signature is given by
+    @overload stubs above it.
+    """
+
+    @functools.wraps(func)
+    def wrapper(*args: FloatOrArrayLike) -> FloatOrArray:
+        """Wrapper that passes scalars through and converts other args."""
+        return func(*[x if numpy.isscalar(x) else numpy.asarray(x, float)
+                      for x in args])
+
+    return wrapper

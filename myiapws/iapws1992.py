@@ -39,20 +39,26 @@ References:
 # pylint: disable=invalid-name
 
 import functools
-from typing import cast
+from collections.abc import Callable
+from typing import Any, overload
 
 import numpy
 
 from . import util
-from .util import F, FloatOrArray
+from .util import FloatArray, FloatArrayLike, FloatOrArray
 
 # Decorator to validate input
-def _validate(func: F) -> F:
-    """Decorator factory function to validate args."""
+def _validate(func: Callable[..., FloatOrArray]) -> Callable[..., Any]:
+    """Decorator factory function to validate args.
+
+    The decorated function's public signature is given by @overload stubs
+    above it, which are what type checkers show to callers.
+    """
 
     @functools.wraps(func)
-    def decorate(T: FloatOrArray) -> FloatOrArray:
+    def decorate(T: float | FloatArrayLike) -> FloatOrArray:
         """Decorator to validates args."""
+        T = numpy.asarray(T, float)  # Allows sequences of temperatures
         if numpy.logical_or(T < 273.16, T > Tc).any():
             msg = '273.16 <= T <= 647.096 K for water vapor saturation line'
             raise ValueError(msg)
@@ -60,7 +66,7 @@ def _validate(func: F) -> F:
         return util.asscalar(ret) if util.isscalar(ret) else ret
     decorate.__name__ = func.__name__
 
-    return cast(F, decorate)
+    return decorate
 
 
 # PUBLIC API -----------------------------------------------------------------
@@ -70,6 +76,10 @@ Tc = 647.096   # K
 pc = 22.064e6  # Pa
 rhoc = 322.    # kg/m3
 
+@overload
+def psat(T: float) -> float: ...
+@overload
+def psat(T: FloatArrayLike) -> FloatArray: ...
 @_validate
 def psat(T: FloatOrArray) -> FloatOrArray:
     """Saturation vapor pressure (Pa)."""
@@ -79,6 +89,10 @@ def psat(T: FloatOrArray) -> FloatOrArray:
                           (_a[0]*tau+_a[1]*tau**1.5+_a[2]*tau**3+_a[3]*tau**3.5
                            +_a[4]*tau**4+_a[5]*tau**7.5))
 
+@overload
+def dpdT(T: float) -> float: ...
+@overload
+def dpdT(T: FloatArrayLike) -> FloatArray: ...
 @_validate
 def dpdT(T: FloatOrArray) -> FloatOrArray:
     """Saturation line slope (Pa/K)."""
@@ -90,6 +104,10 @@ def dpdT(T: FloatOrArray) -> FloatOrArray:
        1./T * (_a[0]+_a[1]*1.5*tau**0.5+_a[2]*3*tau**2+_a[3]*3.5*tau**2.5+\
                _a[4]*4*tau**3+_a[5]*7.5*tau**6.5))
 
+@overload
+def rhosat_liquid(T: float) -> float: ...
+@overload
+def rhosat_liquid(T: FloatArrayLike) -> FloatArray: ...
 @_validate
 def rhosat_liquid(T: FloatOrArray) -> FloatOrArray:
     """Density of the saturated liquid (kg/m3)."""
@@ -98,6 +116,10 @@ def rhosat_liquid(T: FloatOrArray) -> FloatOrArray:
     return rhoc*(1+_b[0]*tau**(1./3)+_b[1]*tau**(2./3)+_b[2]*tau**(5./3)+\
                  _b[3]*tau**(16./3)+_b[4]*tau**(43./3)+_b[5]*tau**(110./3))
 
+@overload
+def rhosat_vapor(T: float) -> float: ...
+@overload
+def rhosat_vapor(T: FloatArrayLike) -> FloatArray: ...
 @_validate
 def rhosat_vapor(T: FloatOrArray) -> FloatOrArray:
     """Density of the saturated vapor (kg/m3)."""
@@ -107,21 +129,37 @@ def rhosat_vapor(T: FloatOrArray) -> FloatOrArray:
                           _c[2]*tau**(8./6)+_c[3]*tau**(18./6)+\
                           _c[4]*tau**(37./6)+_c[5]*tau**(71./6))
 
+@overload
+def hsat_liquid(T: float) -> float: ...
+@overload
+def hsat_liquid(T: FloatArrayLike) -> FloatArray: ...
 @_validate
 def hsat_liquid(T: FloatOrArray) -> FloatOrArray:
     """Enthalpy of the saturated liquid (J/kg)."""
     return _alpha(T) + T/rhosat_liquid(T)*dpdT(T)
 
+@overload
+def hsat_vapor(T: float) -> float: ...
+@overload
+def hsat_vapor(T: FloatArrayLike) -> FloatArray: ...
 @_validate
 def hsat_vapor(T: FloatOrArray) -> FloatOrArray:
     """Enthalpy of the saturated vapor (J/kg)."""
     return _alpha(T) + T/rhosat_vapor(T)*dpdT(T)
 
+@overload
+def ssat_liquid(T: float) -> float: ...
+@overload
+def ssat_liquid(T: FloatArrayLike) -> FloatArray: ...
 @_validate
 def ssat_liquid(T: FloatOrArray) -> FloatOrArray:
     """Entropy of the saturated liquid (J/kg/K)."""
     return _phi(T)+1/rhosat_liquid(T)*dpdT(T)
 
+@overload
+def ssat_vapor(T: float) -> float: ...
+@overload
+def ssat_vapor(T: FloatArrayLike) -> FloatArray: ...
 @_validate
 def ssat_vapor(T: FloatOrArray) -> FloatOrArray:
     """Entropy of the saturated vapor (J/kg/K)."""

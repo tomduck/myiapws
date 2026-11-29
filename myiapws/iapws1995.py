@@ -58,14 +58,14 @@ References:
 
 import functools
 from collections.abc import Callable
-from typing import cast
+from typing import cast, overload
 
 import numpy
 from numpy import exp as _exp
 
 from . import iapws1992
 from . import util
-from .util import F, FloatOrArray
+from .util import F, FloatArray, FloatArrayLike, FloatOrArray, FloatOrArrayLike
 
 _NMAX = 20          # The max number of iterations in the saturation calculation
 _THRES = 1.e-12     # The convergence threshold in the saturation calculation
@@ -135,6 +135,10 @@ R = 461.51805      # Specific gas constant (J/kg/K);  Ref. [1] eq. 3
 
 # Table 3
 
+@overload
+def f(rho: float, T: float) -> float: ...
+@overload
+def f(rho: FloatOrArrayLike, T: FloatOrArrayLike) -> FloatArray: ...
 @util.arrayfunc
 @_critical_value(fc)
 def f(rho: FloatOrArray, T: FloatOrArray) -> FloatOrArray:
@@ -142,6 +146,10 @@ def f(rho: FloatOrArray, T: FloatOrArray) -> FloatOrArray:
     delta, tau = rho/rhoc, Tc/T
     return R*T * _phi(delta, tau)
 
+@overload
+def p(rho: float, T: float) -> float: ...
+@overload
+def p(rho: FloatOrArrayLike, T: FloatOrArrayLike) -> FloatArray: ...
 @util.arrayfunc
 @_critical_value(pc)
 def p(rho: FloatOrArray, T: FloatOrArray) -> FloatOrArray:
@@ -149,6 +157,10 @@ def p(rho: FloatOrArray, T: FloatOrArray) -> FloatOrArray:
     delta, tau = rho/rhoc, Tc/T
     return rho*R*T * (1+delta*_phir_delta(delta, tau))
 
+@overload
+def u(rho: float, T: float) -> float: ...
+@overload
+def u(rho: FloatOrArrayLike, T: FloatOrArrayLike) -> FloatArray: ...
 @util.arrayfunc
 @_critical_value(uc)
 def u(rho: FloatOrArray, T: FloatOrArray) -> FloatOrArray:
@@ -156,6 +168,10 @@ def u(rho: FloatOrArray, T: FloatOrArray) -> FloatOrArray:
     delta, tau = rho/rhoc, Tc/T
     return R*T * tau * (_phio_tau(tau) + _phir_tau(delta, tau))
 
+@overload
+def s(rho: float, T: float) -> float: ...
+@overload
+def s(rho: FloatOrArrayLike, T: FloatOrArrayLike) -> FloatArray: ...
 @util.arrayfunc
 @_critical_value(sc)
 def s(rho: FloatOrArray, T: FloatOrArray) -> FloatOrArray:
@@ -164,6 +180,10 @@ def s(rho: FloatOrArray, T: FloatOrArray) -> FloatOrArray:
     return R * (tau * (_phio_tau(tau) + _phir_tau(delta, tau)) - \
             _phio(delta, tau) - _phir(delta, tau))
 
+@overload
+def h(rho: float, T: float) -> float: ...
+@overload
+def h(rho: FloatOrArrayLike, T: FloatOrArrayLike) -> FloatArray: ...
 @util.arrayfunc
 @_critical_value(hc)
 def h(rho: FloatOrArray, T: FloatOrArray) -> FloatOrArray:
@@ -172,6 +192,10 @@ def h(rho: FloatOrArray, T: FloatOrArray) -> FloatOrArray:
     return R*T * (1 + tau*(_phio_tau(tau) + _phir_tau(delta, tau)) +
                   delta*_phir_delta(delta, tau))
 
+@overload
+def cv(rho: float, T: float) -> float: ...
+@overload
+def cv(rho: FloatOrArrayLike, T: FloatOrArrayLike) -> FloatArray: ...
 @util.arrayfunc
 @_critical_value(cvc)
 def cv(rho: FloatOrArray, T: FloatOrArray) -> FloatOrArray:
@@ -179,6 +203,10 @@ def cv(rho: FloatOrArray, T: FloatOrArray) -> FloatOrArray:
     delta, tau = rho/rhoc, Tc/T
     return -R * tau**2 * (_phio_tautau(tau) + _phir_tautau(delta, tau))
 
+@overload
+def cp(rho: float, T: float) -> float: ...
+@overload
+def cp(rho: FloatOrArrayLike, T: FloatOrArrayLike) -> FloatArray: ...
 @util.arrayfunc
 @_critical_value(cpc)
 def cp(rho: FloatOrArray, T: FloatOrArray) -> FloatOrArray:
@@ -189,6 +217,10 @@ def cp(rho: FloatOrArray, T: FloatOrArray) -> FloatOrArray:
          delta*tau*_phir_deltatau(delta, tau))**2 / \
       (1+2*delta*_phir_delta(delta, tau)+delta**2*_phir_deltadelta(delta, tau))
 
+@overload
+def w(rho: float, T: float) -> float: ...
+@overload
+def w(rho: FloatOrArrayLike, T: FloatOrArrayLike) -> FloatArray: ...
 @util.arrayfunc
 @_critical_value(wc)
 def w(rho: FloatOrArray, T: FloatOrArray) -> FloatOrArray:
@@ -200,6 +232,10 @@ def w(rho: FloatOrArray, T: FloatOrArray) -> FloatOrArray:
                          delta*tau*_phir_deltatau(delta, tau))**2/\
                          (tau**2*(_phio_tautau(tau)+_phir_tautau(delta, tau)))))
 
+@overload
+def mu(rho: float, T: float) -> float: ...
+@overload
+def mu(rho: FloatOrArrayLike, T: FloatOrArrayLike) -> FloatArray: ...
 @util.arrayfunc
 @_critical_value(muc)
 def mu(rho: FloatOrArray, T: FloatOrArray) -> FloatOrArray:
@@ -214,6 +250,10 @@ def mu(rho: FloatOrArray, T: FloatOrArray) -> FloatOrArray:
               (1 + 2*delta*_phir_delta(delta, tau) + \
                delta**2*_phir_deltadelta(delta, tau)))/(R*rho)
 
+@overload
+def deltaT(rho: float, T: float) -> float: ...
+@overload
+def deltaT(rho: FloatOrArrayLike, T: FloatOrArrayLike) -> FloatArray: ...
 @util.arrayfunc
 @_critical_value(deltaTc)
 def deltaT(rho: FloatOrArray, T: FloatOrArray) -> FloatOrArray:
@@ -224,6 +264,10 @@ def deltaT(rho: FloatOrArray, T: FloatOrArray) -> FloatOrArray:
                  (1+2*delta*_phir_delta(delta, tau)+\
                   delta**2*_phir_deltadelta(delta, tau)))/rho
 
+@overload
+def betas(rho: float, T: float) -> float: ...
+@overload
+def betas(rho: FloatOrArrayLike, T: FloatOrArrayLike) -> FloatArray: ...
 @util.arrayfunc
 @_critical_value(betasc)
 def betas(rho: FloatOrArray, T: FloatOrArray) -> FloatOrArray:
@@ -237,11 +281,19 @@ def betas(rho: FloatOrArray, T: FloatOrArray) -> FloatOrArray:
               (1+2*delta*_phir_delta(delta, tau)+\
                   delta**2*_phir_deltadelta(delta, tau)))/(rho*R)
 
+@overload
+def B(T: float) -> float: ...
+@overload
+def B(T: FloatArrayLike) -> FloatArray: ...
 @util.arrayfunc
 def B(T: FloatOrArray) -> FloatOrArray:
     """Second virial coefficient (m^3/kg)"""
     return _phir_delta(_DELTAMIN, Tc/T)/rhoc
 
+@overload
+def C(T: float) -> float: ...
+@overload
+def C(T: FloatArrayLike) -> FloatArray: ...
 @util.arrayfunc
 def C(T: FloatOrArray) -> FloatOrArray:
     """Third virial coefficient (m^6/kg^2)"""
@@ -250,7 +302,11 @@ def C(T: FloatOrArray) -> FloatOrArray:
 
 ## Saturation functions (ref. [3]) ##
 
-def rhosat(T: FloatOrArray) -> tuple[FloatOrArray, FloatOrArray]:
+@overload
+def rhosat(T: float) -> tuple[float, float]: ...
+@overload
+def rhosat(T: FloatArrayLike) -> tuple[FloatArray, FloatArray]: ...
+def rhosat(T: FloatOrArrayLike) -> tuple[FloatOrArray, FloatOrArray]:
     """Saturation liquid and vapour densities (kg/m^3).
 
     This function is is not officially part of IAPWS 1995.  It does,
@@ -266,6 +322,7 @@ def rhosat(T: FloatOrArray) -> tuple[FloatOrArray, FloatOrArray]:
     # This function does its own array and critical point management (rather
     # than by using decorators) because of its unique trace
 
+    T = numpy.asarray(T, float)  # Allows sequences of temperatures
     T = T if util.isscalar(T) else numpy.expand_dims(T, -1)
 
     # Although the method of [3] can be applied below the triple-point
@@ -308,15 +365,14 @@ def rhosat(T: FloatOrArray) -> tuple[FloatOrArray, FloatOrArray]:
         dp += 1./Delta*(Delta_K*_J_delta(dpp, tau)-Delta_J*_K_delta(dpp, tau))
         dpp += 1./Delta*(Delta_K*_J_delta(dp, tau)-Delta_J*_K_delta(dp, tau))
 
-    if flag:
-        rhol = numpy.where(mask, rhoc, dp*rhoc)
-        rhov = numpy.where(mask, rhoc, dpp*rhoc)
-        return util.asscalar(rhol) if util.isscalar(rhol) else \
-          rhol.squeeze(), \
-          util.asscalar(rhov) if util.isscalar(rhov) else rhov.squeeze()
-
-    else:
+    if not flag:
         raise RuntimeError('Saturation calculation not converging')
+
+    rhol = numpy.where(mask, rhoc, dp*rhoc)
+    rhov = numpy.where(mask, rhoc, dpp*rhoc)
+    return util.asscalar(rhol) if util.isscalar(rhol) else \
+      rhol.squeeze(), \
+      util.asscalar(rhov) if util.isscalar(rhov) else rhov.squeeze()
 
 
 ## Identities ##
@@ -324,14 +380,29 @@ def rhosat(T: FloatOrArray) -> tuple[FloatOrArray, FloatOrArray]:
 # These thermodynamic functions are obtained from cp, cv and w (above) by
 # using thermodynamic identities.
 
+@overload
+def kappa_T(rho: float, T: float) -> float: ...
+@overload
+def kappa_T(rho: FloatOrArrayLike, T: FloatOrArrayLike) -> FloatArray: ...
+@util.asarrays
 def kappa_T(rho: FloatOrArray, T: FloatOrArray) -> FloatOrArray:
     """Isothermal compressibility (/Pa)"""
     return cp(rho, T)/cv(rho, T)/(rho*w(rho, T)**2)
 
+@overload
+def kappa_s(rho: float, T: float) -> float: ...
+@overload
+def kappa_s(rho: FloatOrArrayLike, T: FloatOrArrayLike) -> FloatArray: ...
+@util.asarrays
 def kappa_s(rho: FloatOrArray, T: FloatOrArray) -> FloatOrArray:
     """Isentropic compressibility (/Pa)"""
     return 1/(rho*w(rho, T)**2)
 
+@overload
+def alpha(rho: float, T: float) -> float: ...
+@overload
+def alpha(rho: FloatOrArrayLike, T: FloatOrArrayLike) -> FloatArray: ...
+@util.asarrays
 def alpha(rho: FloatOrArray, T: FloatOrArray) -> FloatOrArray:
     """Volumetric thermal expansion coefficient (/K)"""
     # https://en.wikipedia.org/wiki/Joule%E2%80%93Thomson_effect
@@ -369,7 +440,6 @@ _t = numpy.array([-0.5, 0.875, 1, 0.5, 0.75, 0.375, 1, 4, 6, 12, 1, 5, 4, 2,
                   10, 10, 1, 2, 3, 4, 8, 6, 9, 8, 16, 22, 23, 23, 10, 50, 44,
                   46, 50, 0, 1, 4])
 
-# pylint: disable=bad-whitespace,bad-continuation
 _n = numpy.array([ 0.12533547935523e-1,   0.78957634722828e+1,
                   -0.87803203303561e+1,   0.31802509345418,
                   -0.26145533859358,     -0.78199751687981e-2,

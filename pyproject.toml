@@ -33,3 +33,9 @@ include = ["myiapws*"]
 
 [tool.setuptools.package-data]
 myiapws = ["py.typed"]
+
+[tool.pyright]
+# Public functions are overloaded as (float, ...) -> float and
+# (float or array-like, ...) -> array.  The float signature also matches the
+# second overload, which pyright flags as an unsafe overlap; it is intended.
+reportOverlappingOverload = "none"

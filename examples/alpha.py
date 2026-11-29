@@ -22,6 +22,8 @@
 at normal pressure."""
 
 # pylint: disable=invalid-name
+# Each example is a standalone script, so shared setup code is repeated
+# pylint: disable=duplicate-code
 
 import argparse
 
@@ -56,8 +58,8 @@ alpha = iapws1995.alpha(rho, T)
 
 ## Plotting ##
 
-fig = pyplot.figure(figsize=[4, 2.8])
-fig.set_tight_layout(True)
+fig = pyplot.figure(figsize=(4, 2.8))
+fig.set_layout_engine('tight')
 
 pyplot.plot(T-273.15, alpha*1000, 'k-', linewidth=1)
 pyplot.plot([-5, 105], [0, 0], 'k:', linewidth=1)

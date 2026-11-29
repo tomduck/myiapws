@@ -59,8 +59,8 @@ hsat_vapor2 = iapws1995.h(rho, T2)
 
 ## Plotting ##
 
-fig = pyplot.figure(figsize=[4, 2.8])
-fig.set_tight_layout(True)
+fig = pyplot.figure(figsize=(4, 2.8))
+fig.set_layout_engine('tight')
 
 pyplot.plot(T1, hsat_liquid1/1e6, 'k-', linewidth=1)
 pyplot.plot(T1, hsat_vapor1/1e6, 'k-', linewidth=1)

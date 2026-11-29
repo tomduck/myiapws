@@ -58,8 +58,8 @@ vs = 1/iapws2006.rho(Ts, 101325)
 
 ## Plotting ##
 
-fig = pyplot.figure(figsize=[4, 2.8])
-fig.set_tight_layout(True)
+fig = pyplot.figure(figsize=(4, 2.8))
+fig.set_layout_engine('tight')
 
 # Isobar
 pyplot.plot(Tl-273.15, vl*1000, 'k-', linewidth=1)
@@ -76,9 +76,9 @@ pyplot.text(60, 1.01, '101.325 kPa', size=9)
 
 pyplot.annotate('', xy=(6, 1.002), xycoords='data',
                 xytext=(24, 1.035), textcoords='data',
-                arrowprops=dict(arrowstyle="->", connectionstyle="arc3"))
+                arrowprops={'arrowstyle': '->', 'connectionstyle': 'arc3'})
 
-ax_inset = fig.add_axes([0.5, 0.55, 0.3, 0.3]) # Inset
+ax_inset = fig.add_axes((0.5, 0.55, 0.3, 0.3)) # Inset
 ax_inset.plot(Tl[:100]-273.15, vl[:100]*1000., 'k-', linewidth=1)
 
 ax_inset.set_xlim(0, 10)

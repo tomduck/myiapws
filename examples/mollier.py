@@ -21,8 +21,11 @@
 """Mollier diagram for water."""
 
 # pylint: disable=invalid-name
+# Each example is a standalone script, so shared setup code is repeated
+# pylint: disable=duplicate-code
 
 import argparse
+from typing import cast
 
 import numpy
 from scipy.optimize import newton, brentq
@@ -59,7 +62,8 @@ def Tsat(p):
     if p > iapws1995.pc:
         msg = 'p < pc for water vapor saturation line'
         raise ValueError(msg)
-    return brentq(lambda T_: iapws1992.psat(T_)-p, iapws1995.Tt, iapws1995.Tc)
+    return cast(float, brentq(lambda T_: iapws1992.psat(T_)-p,
+                              iapws1995.Tt, iapws1995.Tc))
 
 # Determine the piecewise isobars.  Obtain the gas/vapor segments first,
 # followed by the liquid segments.  We don't need to obtain data in the mixed
@@ -111,6 +115,7 @@ for i, p in enumerate(ps):
     rho = []
     rhoest = iapws1992.rhosat_liquid(T[-1])
     for T_ in T[::-1]:
+        # pylint: disable=cell-var-from-loop, undefined-loop-variable
         rho.append(newton(lambda rho_: iapws1995.p(rho_, T_)-p, rhoest))
         rhoest = rho[-1]
     rho = numpy.array(rho)[::-1]
@@ -166,17 +171,17 @@ for i, T in enumerate(Ts):
     hs2[i] = numpy.concatenate((hs2[i], h))
 
 # Saturation curves: liquid-vapor
-Tsat = numpy.linspace(iapws1995.Tt, iapws1995.Tc, 100)
-ssat_liquid = iapws1992.ssat_liquid(Tsat)
-ssat_vapor = iapws1992.ssat_vapor(Tsat)
-hsat_liquid = iapws1992.hsat_liquid(Tsat)
-hsat_vapor = iapws1992.hsat_vapor(Tsat)
+Tsat_curve = numpy.linspace(iapws1995.Tt, iapws1995.Tc, 100)
+ssat_liquid = iapws1992.ssat_liquid(Tsat_curve)
+ssat_vapor = iapws1992.ssat_vapor(Tsat_curve)
+hsat_liquid = iapws1992.hsat_liquid(Tsat_curve)
+hsat_vapor = iapws1992.hsat_vapor(Tsat_curve)
 
 
 ## Plotting ##
 
-fig = pyplot.figure(figsize=[4, 2.8])
-fig.set_tight_layout(True)
+fig = pyplot.figure(figsize=(4, 2.8))
+fig.set_layout_engine('tight')
 
 # Isobars
 for s, h in zip(ss1, hs1):

@@ -38,11 +38,17 @@ References:
 
 # pylint: disable=invalid-name
 
+from typing import overload
+
 import numpy
 
-from .util import FloatOrArray
+from .util import FloatArray, FloatArrayLike, FloatOrArray, FloatOrArrayLike
 
-def pmelt_ice_Ih(T: FloatOrArray) -> FloatOrArray:
+@overload
+def pmelt_ice_Ih(T: float) -> float: ...
+@overload
+def pmelt_ice_Ih(T: FloatArrayLike) -> FloatArray: ...
+def pmelt_ice_Ih(T: FloatOrArrayLike) -> FloatOrArray:
     """Ice Ih melting pressure (Pa) at temperature T (K).
     251.165 <= T <= 273.16 K"""
 
@@ -61,7 +67,11 @@ def pmelt_ice_Ih(T: FloatOrArray) -> FloatOrArray:
     return (1. + sum(a[i]*(1.-theta**b[i]) for i in range(3))) * pstar
 
 
-def pmelt_ice_III(T: FloatOrArray) -> FloatOrArray:
+@overload
+def pmelt_ice_III(T: float) -> float: ...
+@overload
+def pmelt_ice_III(T: FloatArrayLike) -> FloatArray: ...
+def pmelt_ice_III(T: FloatOrArrayLike) -> FloatOrArray:
     """Ice III melting pressure (Pa) at temperature T (K).
     251.165 <= T <= 256.164"""
 
@@ -77,7 +87,11 @@ def pmelt_ice_III(T: FloatOrArray) -> FloatOrArray:
     return (1. - 0.299948*(1.-theta**60)) * pstar * 1.e6
 
 
-def pmelt_ice_V(T: FloatOrArray) -> FloatOrArray:
+@overload
+def pmelt_ice_V(T: float) -> float: ...
+@overload
+def pmelt_ice_V(T: FloatArrayLike) -> FloatArray: ...
+def pmelt_ice_V(T: FloatOrArrayLike) -> FloatOrArray:
     """Ice V melting pressure (Pa) at temperature T (K).
     256.164 <= T <= 273.31"""
 
@@ -93,7 +107,11 @@ def pmelt_ice_V(T: FloatOrArray) -> FloatOrArray:
     return (1. - 1.18721*(1.-theta**8)) * pstar * 1.e6
 
 
-def pmelt_ice_VI(T: FloatOrArray) -> FloatOrArray:
+@overload
+def pmelt_ice_VI(T: float) -> float: ...
+@overload
+def pmelt_ice_VI(T: FloatArrayLike) -> FloatArray: ...
+def pmelt_ice_VI(T: FloatOrArrayLike) -> FloatOrArray:
     """Ice VI melting pressure (Pa) at temperature T (K).
     273.31 <= T <= 355"""
 
@@ -109,7 +127,11 @@ def pmelt_ice_VI(T: FloatOrArray) -> FloatOrArray:
     return (1. - 1.07476*(1.-theta**4.6)) * pstar * 1.e6
 
 
-def pmelt_ice_VII(T: FloatOrArray) -> FloatOrArray:
+@overload
+def pmelt_ice_VII(T: float) -> float: ...
+@overload
+def pmelt_ice_VII(T: FloatArrayLike) -> FloatArray: ...
+def pmelt_ice_VII(T: FloatOrArrayLike) -> FloatOrArray:
     """Ice VII melting pressure (Pa) at temperature T (K).
     355 <= T <= 715"""
 
@@ -127,7 +149,11 @@ def pmelt_ice_VII(T: FloatOrArray) -> FloatOrArray:
                       + 0.806106e-7*(1.-theta**22))) * pstar * 1.e6
 
 
-def psubl_ice_Ih(T: FloatOrArray) -> FloatOrArray:
+@overload
+def psubl_ice_Ih(T: float) -> float: ...
+@overload
+def psubl_ice_Ih(T: FloatArrayLike) -> FloatArray: ...
+def psubl_ice_Ih(T: FloatOrArrayLike) -> FloatOrArray:
     """Ice Ih sublimation pressure (Pa) at temperature T (K).
     50 <= T <= 273.16 K"""
 

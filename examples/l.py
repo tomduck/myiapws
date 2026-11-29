@@ -80,8 +80,8 @@ Lfus = hsat_liquid3 - hsat_ice3
 
 ## Plotting ##
 
-fig = pyplot.figure(figsize=[4, 2.8])
-fig.set_tight_layout(True)
+fig = pyplot.figure(figsize=(4, 2.8))
+fig.set_layout_engine('tight')
 
 pyplot.plot(T1, Lvap/1e6, 'k-', linewidth=1)
 pyplot.plot(T2, Lsub/1e6, 'k-', linewidth=1)
