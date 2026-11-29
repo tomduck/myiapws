@@ -20,8 +20,8 @@ $ pip3 install git+https://github.com/tomduck/myiapws.git
 
 Alternatively, download the source and run `pip3 install .` from the project root.
 
-The example scripts in `examples/` additionally require `matplotlib`. Pull it in with the
-`examples` extra, e.g. `pip3 install ".[examples]"` from the project root.
+The example scripts in `examples/` additionally require `matplotlib` (3.6 or later) and `scipy`.
+Pull them in with the `examples` extra, e.g. `pip3 install ".[examples]"` from the project root.
 
 The library should be tested (as a normal user) by executing
 

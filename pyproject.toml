@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "myiapws"
-version = "0.3"
+version = "0.4"
 description = "IAPWS formulations for the thermodynamic properties of ordinary water."
 readme = "README.md"
 license = {file = "LICENSE"}
@@ -22,11 +22,10 @@ classifiers = [
 dependencies = ["numpy"]
 
 [project.optional-dependencies]
-examples = ["matplotlib"]
+examples = ["matplotlib>=3.6", "scipy"]
 
 [project.urls]
 Homepage = "https://github.com/tomduck/myiapws"
-Download = "https://github.com/tomduck/myiapws/tarball/0.3"
 
 [tool.setuptools.packages.find]
 include = ["myiapws*"]
