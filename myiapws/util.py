@@ -21,33 +21,43 @@
 """Utility functions for myiapws."""
 
 import functools
+from collections.abc import Callable
+from typing import Any, TypeVar, cast
 
 import numpy
+from numpy.typing import ArrayLike, NDArray
 
 # pylint: disable=invalid-name
+
+# Type aliases: public functions work elementwise on floats or numpy arrays
+FloatArray = NDArray[numpy.floating]
+FloatOrArray = float | FloatArray
+
+# Type variable for decorators that preserve the decorated function's signature
+F = TypeVar('F', bound=Callable[..., Any])
 
 # Sum function that allows functions to operate on arrays
 # pylint: disable=redefined-builtin
 sum = functools.partial(numpy.sum, axis=-1, keepdims=True)
 
-def isscalar(x):
+def isscalar(x: ArrayLike) -> bool:
     """Determines if value is a scalar."""
     return numpy.isscalar(x) or numpy.asarray(x).shape in [(), (1,)]
 
-def asscalar(x):
+def asscalar(x: ArrayLike) -> float:
     """Returns value as a scalar."""
     return numpy.asarray(x).item()
 
-def arrayfunc(func):
+def arrayfunc(func: F) -> F:
     """Decorator to adapt functions for array input."""
 
     @functools.wraps(func)
-    def wrapper(*args):
+    def wrapper(*args: FloatOrArray) -> FloatOrArray:
         """Wrapper for multi-variable input, single variable output."""
-        args = [x if numpy.isscalar(x) else numpy.expand_dims(x, -1) \
-                for x in args]
-        ret = func(*args)
+        xs = [x if numpy.isscalar(x) else numpy.expand_dims(x, -1) \
+              for x in args]
+        ret = func(*xs)
         return asscalar(ret) if numpy.isscalar(ret) else ret.squeeze()
     wrapper.__name__ = func.__name__
 
-    return wrapper
+    return cast(F, wrapper)

@@ -57,12 +57,15 @@ References:
 # pylint: disable=invalid-name
 
 import functools
+from collections.abc import Callable
+from typing import cast
 
 import numpy
 from numpy import exp as _exp
 
 from . import iapws1992
 from . import util
+from .util import F, FloatOrArray
 
 _NMAX = 20          # The max number of iterations in the saturation calculation
 _THRES = 1.e-12     # The convergence threshold in the saturation calculation
@@ -71,21 +74,21 @@ _DELTAMIN = 1.e-20  # The delta used in virial coefficient calculations
 
 # HELPER FUNCTIONS -----------------------------------------------------------
 
-def _critical_value(v):
+def _critical_value(v: float | None) -> Callable[[F], F]:
     """Decorator factory function to handle critical-point special case."""
 
-    def decorator(func):
+    def decorator(func: F) -> F:
         """Decorator to handle critical-point special case."""
 
         @functools.wraps(func)
-        def wrapper(rho, T):
+        def wrapper(rho: FloatOrArray, T: FloatOrArray) -> FloatOrArray:
             """Special computation for critical point values."""
 
             # Create a mask identifying critical points
             mask = numpy.logical_and(numpy.asarray(rho) == rhoc,
                                      numpy.asarray(T) == Tc)
             if mask.any():
-                if v == None:
+                if v is None:
                     raise NotImplementedError('Critical value unknown')
 
                 # Replace the critical density with something that will compute
@@ -94,12 +97,13 @@ def _critical_value(v):
             ret = func(rho, T)
 
             # Use the mask to insert the known critical point values and return
-            if mask.any():
+            # (v is not None here, since otherwise the error was raised above)
+            if mask.any() and v is not None:
                 ret = numpy.where(mask, v, ret)
             return util.asscalar(ret) if util.isscalar(ret) else ret
 
         wrapper.__name__ = func.__name__
-        return wrapper
+        return cast(F, wrapper)
     return decorator
 
 
@@ -133,28 +137,28 @@ R = 461.51805      # Specific gas constant (J/kg/K);  Ref. [1] eq. 3
 
 @util.arrayfunc
 @_critical_value(fc)
-def f(rho, T):
+def f(rho: FloatOrArray, T: FloatOrArray) -> FloatOrArray:
     """Helmholtz potential (J/kg)"""
     delta, tau = rho/rhoc, Tc/T
     return R*T * _phi(delta, tau)
 
 @util.arrayfunc
 @_critical_value(pc)
-def p(rho, T):
+def p(rho: FloatOrArray, T: FloatOrArray) -> FloatOrArray:
     """Pressure (Pa)"""
     delta, tau = rho/rhoc, Tc/T
     return rho*R*T * (1+delta*_phir_delta(delta, tau))
 
 @util.arrayfunc
 @_critical_value(uc)
-def u(rho, T):
+def u(rho: FloatOrArray, T: FloatOrArray) -> FloatOrArray:
     """Internal energy (J/kg)"""
     delta, tau = rho/rhoc, Tc/T
     return R*T * tau * (_phio_tau(tau) + _phir_tau(delta, tau))
 
 @util.arrayfunc
 @_critical_value(sc)
-def s(rho, T):
+def s(rho: FloatOrArray, T: FloatOrArray) -> FloatOrArray:
     """Entropy (J/kg/K)"""
     delta, tau = rho/rhoc, Tc/T
     return R * (tau * (_phio_tau(tau) + _phir_tau(delta, tau)) - \
@@ -162,7 +166,7 @@ def s(rho, T):
 
 @util.arrayfunc
 @_critical_value(hc)
-def h(rho, T):
+def h(rho: FloatOrArray, T: FloatOrArray) -> FloatOrArray:
     """Enthalpy (J/kg)"""
     delta, tau = rho/rhoc, Tc/T
     return R*T * (1 + tau*(_phio_tau(tau) + _phir_tau(delta, tau)) +
@@ -170,14 +174,14 @@ def h(rho, T):
 
 @util.arrayfunc
 @_critical_value(cvc)
-def cv(rho, T):
+def cv(rho: FloatOrArray, T: FloatOrArray) -> FloatOrArray:
     """Isochoric heat capacity (J/kg/K)"""
     delta, tau = rho/rhoc, Tc/T
     return -R * tau**2 * (_phio_tautau(tau) + _phir_tautau(delta, tau))
 
 @util.arrayfunc
 @_critical_value(cpc)
-def cp(rho, T):
+def cp(rho: FloatOrArray, T: FloatOrArray) -> FloatOrArray:
     """Isobaric heat capacity (J/kg/K)"""
     delta, tau = rho/rhoc, Tc/T
     return -R * tau**2 * (_phio_tautau(tau) + _phir_tautau(delta, tau)) + \
@@ -187,7 +191,7 @@ def cp(rho, T):
 
 @util.arrayfunc
 @_critical_value(wc)
-def w(rho, T):
+def w(rho: FloatOrArray, T: FloatOrArray) -> FloatOrArray:
     """Speed of sound (m/s)"""
     delta, tau = rho/rhoc, Tc/T
     return numpy.sqrt(R*T * (1 + 2*delta*_phir_delta(delta, tau)+\
@@ -198,7 +202,7 @@ def w(rho, T):
 
 @util.arrayfunc
 @_critical_value(muc)
-def mu(rho, T):
+def mu(rho: FloatOrArray, T: FloatOrArray) -> FloatOrArray:
     """Joule-Thomson coefficient (K/Pa)"""
     delta, tau = rho/rhoc, Tc/T
     return -(delta*_phir_delta(delta, tau)+\
@@ -212,7 +216,7 @@ def mu(rho, T):
 
 @util.arrayfunc
 @_critical_value(deltaTc)
-def deltaT(rho, T):
+def deltaT(rho: FloatOrArray, T: FloatOrArray) -> FloatOrArray:
     """Isothermal throttling coefficient (J/Pa)"""
     delta, tau = rho/rhoc, Tc/T
     return (1 - (1+delta*_phir_delta(delta, tau)-\
@@ -222,7 +226,7 @@ def deltaT(rho, T):
 
 @util.arrayfunc
 @_critical_value(betasc)
-def betas(rho, T):
+def betas(rho: FloatOrArray, T: FloatOrArray) -> FloatOrArray:
     """Isentropic temperature-pressure coefficient (K/Pa)"""
     delta, tau = rho/rhoc, Tc/T
     return (1 + delta*_phir_delta(delta, tau)-\
@@ -234,19 +238,19 @@ def betas(rho, T):
                   delta**2*_phir_deltadelta(delta, tau)))/(rho*R)
 
 @util.arrayfunc
-def B(T):
+def B(T: FloatOrArray) -> FloatOrArray:
     """Second virial coefficient (m^3/kg)"""
     return _phir_delta(_DELTAMIN, Tc/T)/rhoc
 
 @util.arrayfunc
-def C(T):
+def C(T: FloatOrArray) -> FloatOrArray:
     """Third virial coefficient (m^6/kg^2)"""
     return _phir_deltadelta(_DELTAMIN, Tc/T)/rhoc**2
 
 
 ## Saturation functions (ref. [3]) ##
 
-def rhosat(T):
+def rhosat(T: FloatOrArray) -> tuple[FloatOrArray, FloatOrArray]:
     """Saturation liquid and vapour densities (kg/m^3).
 
     This function is is not officially part of IAPWS 1995.  It does,
@@ -320,15 +324,15 @@ def rhosat(T):
 # These thermodynamic functions are obtained from cp, cv and w (above) by
 # using thermodynamic identities.
 
-def kappa_T(rho, T):
+def kappa_T(rho: FloatOrArray, T: FloatOrArray) -> FloatOrArray:
     """Isothermal compressibility (/Pa)"""
     return cp(rho, T)/cv(rho, T)/(rho*w(rho, T)**2)
 
-def kappa_s(rho, T):
+def kappa_s(rho: FloatOrArray, T: FloatOrArray) -> FloatOrArray:
     """Isentropic compressibility (/Pa)"""
     return 1/(rho*w(rho, T)**2)
 
-def alpha(rho, T):
+def alpha(rho: FloatOrArray, T: FloatOrArray) -> FloatOrArray:
     """Volumetric thermal expansion coefficient (/K)"""
     # https://en.wikipedia.org/wiki/Joule%E2%80%93Thomson_effect
     return (mu(rho, T)*rho*cp(rho, T)+1)/T
@@ -423,7 +427,7 @@ _beta2 = numpy.array([0.3, 0.3])
 
 ## IAPWS95 functions (ref [1]) ##
 
-def _phi(delta, tau):  # Eq. 4
+def _phi(delta: FloatOrArray, tau: FloatOrArray) -> FloatOrArray:  # Eq. 4
     """Dimensionless Helmholtz potential."""
     return _phio(delta, tau) + _phir(delta, tau)
 
@@ -431,31 +435,31 @@ def _phi(delta, tau):  # Eq. 4
 # Table 4: The ideal-gas part phio of the dimensionless Helmholtz potential
 #          and its derivatives
 
-def _phio(delta, tau):
+def _phio(delta: FloatOrArray, tau: FloatOrArray) -> FloatOrArray:
     """Ideal gas part of the dimensionless Helmholtz potential."""
     return numpy.log(delta) + _no[0] + _no[1]*tau + _no[2]*numpy.log(tau) + \
       util.sum(_no[3:8]*numpy.log(1-_exp(-_gammao[3:8]*tau)))
 
-def _phio_delta(delta):
+def _phio_delta(delta: FloatOrArray) -> FloatOrArray:
     """Partial derivative of phi_o wrt delta."""
     return 1./delta
 
-def _phio_deltadelta(delta):
+def _phio_deltadelta(delta: FloatOrArray) -> FloatOrArray:
     """Second partial derivative of phi_o wrt delta."""
     return -1./delta**2
 
-def _phio_tau(tau):
+def _phio_tau(tau: FloatOrArray) -> FloatOrArray:
     """Partial derivative of phi_o wrt tau."""
     return _no[1] + _no[2]/tau + \
       util.sum(_no[3:8]*_gammao[3:8]*((1-_exp(-_gammao[3:8]*tau))**(-1) - 1))
 
-def _phio_tautau(tau):
+def _phio_tautau(tau: FloatOrArray) -> FloatOrArray:
     """Second partial derivative of phi_o wrt delta."""
     return -_no[2]*tau**-2 - \
       util.sum(_no[3:8]*_gammao[3:8]**2*_exp(-_gammao[3:8]*tau)*\
                (1-_exp(-_gammao[3:8]*tau))**(-2))
 
-def _phio_deltatau():
+def _phio_deltatau() -> float:
     """Mixed second partial derivative of phi_o wrt delta and tau."""
     return 0
 
@@ -463,7 +467,7 @@ def _phio_deltatau():
 # Table 5: The residual part phir of the dimensionless Helmholtz potential
 #          and its derivatives
 
-def _phir(delta, tau):
+def _phir(delta: FloatOrArray, tau: FloatOrArray) -> FloatOrArray:
     """Residual part of the dimensionless Helmholtz potential."""
     psi = _exp(-_C*(delta-1)**2 - _D*(tau-1)**2)
     theta = (1-tau) + _A*((delta-1)**2)**(1/(2*_beta2))
@@ -475,7 +479,7 @@ def _phir(delta, tau):
                  _exp(-_alpha*(delta-_epsilon)**2 - _beta1*(tau-_gamma)**2)) \
       + util.sum(_n[54:56]*Delta**_b*delta*psi)
 
-def _phir_delta(delta, tau):
+def _phir_delta(delta: FloatOrArray, tau: FloatOrArray) -> FloatOrArray:
     """Partial derivative of phi_r wrt delta."""
     psi = _exp(-_C*(delta-1)**2 - _D*(tau-1)**2)
     theta = (1-tau) + _A*((delta-1)**2)**(1/(2*_beta2))
@@ -491,7 +495,7 @@ def _phir_delta(delta, tau):
       util.sum(_n[54:56]*(Delta**_b*(psi+delta*_pder_psi_delta(psi, delta)) +
                           _pder_Deltab_delta(Delta, delta, theta)*delta*psi))
 
-def _phir_deltadelta(delta, tau):
+def _phir_deltadelta(delta: FloatOrArray, tau: FloatOrArray) -> FloatOrArray:
     """Second partial derivative of phi_r wrt delta."""
     psi = _exp(-_C*(delta-1)**2 - _D*(tau-1)**2)
     theta = (1-tau) + _A*((delta-1)**2)**(1/(2*_beta2))
@@ -516,7 +520,7 @@ def _phir_deltadelta(delta, tau):
                                      _pder2_Deltab_delta2(Delta, delta, theta)*\
                                      delta*psi))
 
-def _phir_tau(delta, tau):
+def _phir_tau(delta: FloatOrArray, tau: FloatOrArray) -> FloatOrArray:
     """Partial derivative of phi_r wrt tau."""
     psi = _exp(-_C*(delta-1)**2 - _D*(tau-1)**2)
     theta = (1-tau) + _A*((delta-1)**2)**(1/(2*_beta2))
@@ -530,7 +534,7 @@ def _phir_tau(delta, tau):
       util.sum(_n[54:56]*delta*(_pder_Deltab_tau(Delta, theta)*psi + \
                                 Delta**_b*_pder_psi_tau(tau, psi)))
 
-def _phir_tautau(delta, tau):
+def _phir_tautau(delta: FloatOrArray, tau: FloatOrArray) -> FloatOrArray:
     """Second partial derivative of phi_r wrt delta."""
     psi = _exp(-_C*(delta-1)**2 - _D*(tau-1)**2)
     theta = (1-tau) + _A*((delta-1)**2)**(1/(2*_beta2))
@@ -547,7 +551,7 @@ def _phir_tautau(delta, tau):
                2*_pder_Deltab_tau(Delta, theta)*_pder_psi_tau(tau, psi) + \
                Delta**_b*_pder2_psi_tau2(tau, psi)))
 
-def _phir_deltatau(delta, tau):
+def _phir_deltatau(delta: FloatOrArray, tau: FloatOrArray) -> FloatOrArray:
     """Mixed second partial derivative of phi_r wrt delta and tau."""
     psi = _exp(-_C*(delta-1)**2 - _D*(tau-1)**2)
     theta = (1-tau) + _A*((delta-1)**2)**(1/(2*_beta2))
@@ -570,24 +574,28 @@ def _phir_deltatau(delta, tau):
 
 # Derivatives of the distance function Delta**b
 
-def _pder_Deltab_delta(Delta, delta, theta):
+def _pder_Deltab_delta(Delta: FloatOrArray, delta: FloatOrArray,
+                       theta: FloatOrArray) -> FloatOrArray:
     """Partial derivative of distance function wrt delta."""
     return _b*Delta**(_b-1) * _pder_Delta_delta(delta, theta)
 
-def _pder2_Deltab_delta2(Delta, delta, theta):
+def _pder2_Deltab_delta2(Delta: FloatOrArray, delta: FloatOrArray,
+                         theta: FloatOrArray) -> FloatOrArray:
     """Second partial derivative of distance function wrt delta."""
     return _b*(Delta**(_b-1)*_pder2_Delta_delta2(delta, theta)+\
               (_b-1)*Delta**(_b-2)*_pder_Delta_delta(delta, theta)**2)
 
-def _pder_Deltab_tau(Delta, theta):
+def _pder_Deltab_tau(Delta: FloatOrArray, theta: FloatOrArray) -> FloatOrArray:
     """Partial derivative of distance function wrt tau."""
     return -2*theta*_b*Delta**(_b-1)
 
-def _pder2_Deltab_tau2(Delta, theta):
+def _pder2_Deltab_tau2(Delta: FloatOrArray,
+                       theta: FloatOrArray) -> FloatOrArray:
     """Second partial derivative of distance function wrt tau."""
     return 2*_b*Delta**(_b-1) + 4*theta**2*_b*(_b-1)*Delta**(_b-2)
 
-def _pder2_Deltab_deltatau(Delta, delta, theta):
+def _pder2_Deltab_deltatau(Delta: FloatOrArray, delta: FloatOrArray,
+                           theta: FloatOrArray) -> FloatOrArray:
     """Mixed second partial derivative of distance function
     wrt delta and tau."""
     return -_A*_b*2/_beta2*Delta**(_b-1)*(delta-1)* \
@@ -597,12 +605,14 @@ def _pder2_Deltab_deltatau(Delta, delta, theta):
 
 # ... with
 
-def _pder_Delta_delta(delta, theta):
+def _pder_Delta_delta(delta: FloatOrArray,
+                      theta: FloatOrArray) -> FloatOrArray:
     """Partial derivative of Delta wrt delta."""
     return (delta-1)*(_A*theta*2/_beta2*((delta-1)**2)**(1/(2*_beta2)-1) + \
                       2*_B*_a*((delta-1)**2)**(_a-1))
 
-def _pder2_Delta_delta2(delta, theta):
+def _pder2_Delta_delta2(delta: FloatOrArray,
+                        theta: FloatOrArray) -> FloatOrArray:
     """Second partial derivative of Delta wrt delta."""
     return 1/(delta-1)*_pder_Delta_delta(delta, theta)+(delta-1)**2*\
       (4*_B*_a*(_a-1)*((delta-1)**2)**(_a-2)+2*_A**2*(1/_beta2)**2*\
@@ -612,43 +622,44 @@ def _pder2_Delta_delta2(delta, theta):
 
 # Derivatives of the exponential function psi
 
-def _pder_psi_delta(psi, delta):
+def _pder_psi_delta(psi: FloatOrArray, delta: FloatOrArray) -> FloatOrArray:
     """Partial derivative of psi wrt delta."""
     return -2*_C * (delta-1) * psi
 
-def _pder2_psi_delta2(psi, delta):
+def _pder2_psi_delta2(psi: FloatOrArray, delta: FloatOrArray) -> FloatOrArray:
     """Second partial derivative of psi wrt delta."""
     return (2*_C*(delta-1)**2-1)*2*_C*psi
 
-def _pder_psi_tau(tau, psi):
+def _pder_psi_tau(tau: FloatOrArray, psi: FloatOrArray) -> FloatOrArray:
     """Partial derivative of psi wrt tau."""
     return -2*_D*(tau-1)*psi
 
-def _pder2_psi_tau2(tau, psi):
+def _pder2_psi_tau2(tau: FloatOrArray, psi: FloatOrArray) -> FloatOrArray:
     """Partial derivative of psi wrt tau."""
     return (2*_D*(tau-1)**2-1)*2*_D*psi
 
-def _pder2_psi_deltatau(delta, tau, psi):
+def _pder2_psi_deltatau(delta: FloatOrArray, tau: FloatOrArray,
+                        psi: FloatOrArray) -> FloatOrArray:
     """Mixed second partial derivative of psi wrt delta and tau."""
     return 4*_C*_D*(delta-1)*(tau-1)*psi
 
 
 ## Saturation functions (ref. [3]) ##
 
-def _J(delta, tau):  # Eq. 21
+def _J(delta: FloatOrArray, tau: FloatOrArray) -> FloatOrArray:  # Eq. 21
     """Newton-Raphson J coefficient."""
     return delta*(1+delta*_phir_delta(delta, tau))
 
-def _K(delta, tau):  # Eq. 22
+def _K(delta: FloatOrArray, tau: FloatOrArray) -> FloatOrArray:  # Eq. 22
     """Newton-Raphson K coefficient."""
     return delta*_phir_delta(delta, tau) + _phir(delta, tau) + numpy.log(delta)
 
-def _J_delta(delta, tau):  # Eq. 23
+def _J_delta(delta: FloatOrArray, tau: FloatOrArray) -> FloatOrArray:  # Eq. 23
     """Partial derivative of Newton-Raphson J coefficient wrt tau."""
     return 1 + 2*delta*_phir_delta(delta, tau) + \
       delta**2*_phir_deltadelta(delta, tau)
 
-def _K_delta(delta, tau):  # Eq. 24
+def _K_delta(delta: FloatOrArray, tau: FloatOrArray) -> FloatOrArray:  # Eq. 24
     """Partial derivative of Newton-Raphson K coefficient wrt tau."""
     return 2*_phir_delta(delta, tau) + delta*_phir_deltadelta(delta, tau) + \
       1/delta

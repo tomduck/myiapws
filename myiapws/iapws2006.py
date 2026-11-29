@@ -38,8 +38,13 @@ References:
 # pylint: disable=invalid-name
 
 import numpy
+from numpy.typing import NDArray
 
 from . import util
+from .util import FloatOrArray
+
+# The r coefficients of the Gibbs potential (Table 2 in [1]) are complex
+ComplexOrArray = complex | NDArray[numpy.complexfloating]
 
 
 # PUBLIC API -----------------------------------------------------------------
@@ -54,57 +59,57 @@ p0 = 101325   # Normal pressure (Pa)
 # IAPWS 2006 equations (Table 3 in [1])
 
 @util.arrayfunc
-def g(T, p):
+def g(T: FloatOrArray, p: FloatOrArray) -> FloatOrArray:
     """Gibbs potential (J/kg)."""
     return _g(T, p)
 
 @util.arrayfunc
-def rho(T, p):
+def rho(T: FloatOrArray, p: FloatOrArray) -> FloatOrArray:
     """Density (kg/m^3)."""
     return 1/_gp(T, p)
 
 @util.arrayfunc
-def s(T, p):
+def s(T: FloatOrArray, p: FloatOrArray) -> FloatOrArray:
     """Entropy (J/kg/K)."""
     return -_gT(T, p)
 
 @util.arrayfunc
-def cp(T, p):
+def cp(T: FloatOrArray, p: FloatOrArray) -> FloatOrArray:
     """Isobaric heat capacity (J/kg/K)."""
     return -T*_gTT(T, p)
 
 @util.arrayfunc
-def h(T, p):
+def h(T: FloatOrArray, p: FloatOrArray) -> FloatOrArray:
     """Enthalpy (J/kg)."""
     return _g(T, p) - (T*_gT(T, p))
 
 @util.arrayfunc
-def u(T, p):
+def u(T: FloatOrArray, p: FloatOrArray) -> FloatOrArray:
     """Internal energy (J/kg)."""
     return _g(T, p) - T*_gT(T, p) - p*_gp(T, p)
 
 @util.arrayfunc
-def f(T, p):
+def f(T: FloatOrArray, p: FloatOrArray) -> FloatOrArray:
     """Helmholtz potential (J/kg)."""
     return _g(T, p) - p*_gp(T, p)
 
 @util.arrayfunc
-def alpha(T, p):
+def alpha(T: FloatOrArray, p: FloatOrArray) -> FloatOrArray:
     """Volumetric thermal expansion coefficient (/K)."""
     return _gTp(T, p)/_gp(T, p)
 
 @util.arrayfunc
-def beta(T, p):
+def beta(T: FloatOrArray, p: FloatOrArray) -> FloatOrArray:
     """Pressure coefficient (Pa/K)."""
     return -_gTp(T, p)/_gpp(T, p)
 
 @util.arrayfunc
-def kappa_T(T, p):
+def kappa_T(T: FloatOrArray, p: FloatOrArray) -> FloatOrArray:
     """Isothermal compressibility (/Pa)"""
     return -_gpp(T, p)/_gp(T, p)
 
 @util.arrayfunc
-def kappa_S(T, p):
+def kappa_S(T: FloatOrArray, p: FloatOrArray) -> FloatOrArray:
     """Isentropic compressibility (/Pa)"""
     return (_gTp(T, p)**2-_gTT(T, p)*_gpp(T, p))/(_gp(T, p)*_gTT(T, p))
 
@@ -137,20 +142,20 @@ _r2k = numpy.array([-0.725974574329220e2 - 0.781008427112870e2j,
 
 # Gibbs potential and its derivatives
 
-def _g(T, p):
+def _g(T: FloatOrArray, p: FloatOrArray) -> FloatOrArray:
     """Gibbs potential."""
     tau = T/Tt
     return _g0(p) - _s0*Tt*tau + Tt*numpy.real(
         util.sum(_r(p)*((_t-tau)*numpy.log(_t-tau)+(_t+tau)*numpy.log(_t+tau)
                         -2*_t*numpy.log(_t) - tau**2/_t)))
 
-def _gT(T, p):
+def _gT(T: FloatOrArray, p: FloatOrArray) -> FloatOrArray:
     """Partial derivative of g wrt T."""
     tau = T/Tt
     return -_s0 + numpy.real(util.sum(
         _r(p)*(-numpy.log(_t-tau) + numpy.log(_t+tau) - 2*tau/_t)))
 
-def _gp(T, p):
+def _gp(T: FloatOrArray, p: FloatOrArray) -> FloatOrArray:
     """Partial derivative of g wrt p."""
     tau = T/Tt
     return _g0p(p) + Tt*numpy.real(
@@ -158,18 +163,18 @@ def _gp(T, p):
                  (_t2+tau)*numpy.log(_t2+tau) - 2*_t2*numpy.log(_t2) -
                  tau**2/_t2))
 
-def _gTT(T, p):
+def _gTT(T: FloatOrArray, p: FloatOrArray) -> FloatOrArray:
     """Second partial derivative of g wrt T."""
     tau = T/Tt
     return 1/Tt*numpy.real(util.sum(_r(p)*(1/(_t-tau) + 1/(_t+tau) - 2/_t)))
 
-def _gTp(T, p):
+def _gTp(T: FloatOrArray, p: FloatOrArray) -> FloatOrArray:
     """Second partial derivative of g wrt T and p."""
     tau = T/Tt
     return numpy.real(_r2p(p)*(-numpy.log(_t2-tau) +
                                numpy.log(_t2+tau) - 2*tau/_t2))
 
-def _gpp(T, p):
+def _gpp(T: FloatOrArray, p: FloatOrArray) -> FloatOrArray:
     """Second partial derivative of g wrt p."""
     tau = T/Tt
     return _g0pp(p) + Tt*numpy.real(
@@ -180,21 +185,21 @@ def _gpp(T, p):
 
 # g0 and its derivatives
 
-def _g0(p):
+def _g0(p: FloatOrArray) -> FloatOrArray:
     """Coefficient g0 from Table 2 in [1]."""
     pi = p/pt
     pi0 = p0/pt
     k = numpy.arange(5)
     return util.sum(_g0k*(pi-pi0)**k)
 
-def _g0p(p):
+def _g0p(p: FloatOrArray) -> FloatOrArray:
     """Partial derivative of g0 wrt p."""
     pi = p/pt
     pi0 = p0/pt
     k = numpy.arange(1, 5)
     return util.sum(_g0k[1:]*k/pt*(pi-pi0)**(k-1))
 
-def _g0pp(p):
+def _g0pp(p: FloatOrArray) -> FloatOrArray:
     """Second partial derivative of g0 wrt p."""
     pi = p/pt
     pi0 = p0/pt
@@ -204,14 +209,14 @@ def _g0pp(p):
 
 # r2 and its derivatives
 
-def _r2(p):
+def _r2(p: FloatOrArray) -> ComplexOrArray:
     """Coefficient r2 from Table 2 in [1]."""
     pi = p/pt
     pi0 = p0/pt
     k = numpy.arange(3)
     return util.sum(_r2k*(pi-pi0)**k)
 
-def _r2p(p):
+def _r2p(p: FloatOrArray) -> ComplexOrArray:
     """Partial derivative of r2 wrt p."""
     pi = p/pt
     pi0 = p0/pt
@@ -223,7 +228,7 @@ _r2pp = _r2k[2]*2/pt**2  # Second partial derivative of r2 wrt p
 
 # Concatenated arrays
 
-def _r(p):
+def _r(p: FloatOrArray) -> NDArray[numpy.complexfloating]:
     """Coefficient r from Table 2 in [1]."""
     r2 = _r2(p)
     return numpy.array([numpy.zeros_like(r2) + _r1, r2]).T.squeeze()

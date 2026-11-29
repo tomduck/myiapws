@@ -39,17 +39,19 @@ References:
 # pylint: disable=invalid-name
 
 import functools
+from typing import cast
 
 import numpy
 
 from . import util
+from .util import F, FloatOrArray
 
 # Decorator to validate input
-def _validate(func):
+def _validate(func: F) -> F:
     """Decorator factory function to validate args."""
 
     @functools.wraps(func)
-    def decorate(T):
+    def decorate(T: FloatOrArray) -> FloatOrArray:
         """Decorator to validates args."""
         if numpy.logical_or(T < 273.16, T > Tc).any():
             msg = '273.16 <= T <= 647.096 K for water vapor saturation line'
@@ -58,7 +60,7 @@ def _validate(func):
         return util.asscalar(ret) if util.isscalar(ret) else ret
     decorate.__name__ = func.__name__
 
-    return decorate
+    return cast(F, decorate)
 
 
 # PUBLIC API -----------------------------------------------------------------
@@ -69,7 +71,7 @@ pc = 22.064e6  # Pa
 rhoc = 322.    # kg/m3
 
 @_validate
-def psat(T):
+def psat(T: FloatOrArray) -> FloatOrArray:
     """Saturation vapor pressure (Pa)."""
     theta = T/Tc
     tau = 1.-theta
@@ -78,7 +80,7 @@ def psat(T):
                            +_a[4]*tau**4+_a[5]*tau**7.5))
 
 @_validate
-def dpdT(T):
+def dpdT(T: FloatOrArray) -> FloatOrArray:
     """Saturation line slope (Pa/K)."""
     theta = T/Tc
     tau = 1.-theta
@@ -89,7 +91,7 @@ def dpdT(T):
                _a[4]*4*tau**3+_a[5]*7.5*tau**6.5))
 
 @_validate
-def rhosat_liquid(T):
+def rhosat_liquid(T: FloatOrArray) -> FloatOrArray:
     """Density of the saturated liquid (kg/m3)."""
     theta = T/Tc
     tau = 1.-theta
@@ -97,7 +99,7 @@ def rhosat_liquid(T):
                  _b[3]*tau**(16./3)+_b[4]*tau**(43./3)+_b[5]*tau**(110./3))
 
 @_validate
-def rhosat_vapor(T):
+def rhosat_vapor(T: FloatOrArray) -> FloatOrArray:
     """Density of the saturated vapor (kg/m3)."""
     theta = T/Tc
     tau = 1.-theta
@@ -106,22 +108,22 @@ def rhosat_vapor(T):
                           _c[4]*tau**(37./6)+_c[5]*tau**(71./6))
 
 @_validate
-def hsat_liquid(T):
+def hsat_liquid(T: FloatOrArray) -> FloatOrArray:
     """Enthalpy of the saturated liquid (J/kg)."""
     return _alpha(T) + T/rhosat_liquid(T)*dpdT(T)
 
 @_validate
-def hsat_vapor(T):
+def hsat_vapor(T: FloatOrArray) -> FloatOrArray:
     """Enthalpy of the saturated vapor (J/kg)."""
     return _alpha(T) + T/rhosat_vapor(T)*dpdT(T)
 
 @_validate
-def ssat_liquid(T):
+def ssat_liquid(T: FloatOrArray) -> FloatOrArray:
     """Entropy of the saturated liquid (J/kg/K)."""
     return _phi(T)+1/rhosat_liquid(T)*dpdT(T)
 
 @_validate
-def ssat_vapor(T):
+def ssat_vapor(T: FloatOrArray) -> FloatOrArray:
     """Entropy of the saturated vapor (J/kg/K)."""
     return _phi(T)+1/rhosat_vapor(T)*dpdT(T)
 
@@ -145,13 +147,13 @@ _phi0 = _alpha0/Tc
 
 # Functions
 
-def _alpha(T):
+def _alpha(T: FloatOrArray) -> FloatOrArray:
     """Auxiliary quantity for the enthalpy."""
     theta = T/Tc
     return _alpha0*(_d_alpha + _d[0]*theta**-19+_d[1]*theta+_d[2]*theta**4.5+\
                     _d[3]*theta**5+_d[4]*theta**54.5)
 
-def _phi(T):
+def _phi(T: FloatOrArray) -> FloatOrArray:
     """Auxiliary quantity for the entropy."""
     theta = T/Tc
     return _phi0*(_d_phi+19./20*_d[0]*theta**-20+_d[1]*numpy.log(theta)+\

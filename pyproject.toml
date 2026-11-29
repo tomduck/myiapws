@@ -10,7 +10,7 @@ readme = "README.md"
 license = {file = "LICENSE"}
 authors = [{name = "Thomas J. Duck", email = "tomduck@tomduck.ca"}]
 keywords = ["Thermophysical properties of water"]
-requires-python = ">=3.8"
+requires-python = ">=3.10"
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Science/Research",
@@ -30,3 +30,6 @@ Download = "https://github.com/tomduck/myiapws/tarball/0.3"
 
 [tool.setuptools.packages.find]
 include = ["myiapws*"]
+
+[tool.setuptools.package-data]
+myiapws = ["py.typed"]
