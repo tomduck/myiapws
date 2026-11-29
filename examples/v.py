@@ -78,7 +78,10 @@ pyplot.annotate('', xy=(6, 1.002), xycoords='data',
                 xytext=(24, 1.035), textcoords='data',
                 arrowprops={'arrowstyle': '->', 'connectionstyle': 'arc3'})
 
-ax_inset = fig.add_axes((0.5, 0.55, 0.3, 0.3)) # Inset
+# Inset: a child of the main axes, so that it works with the tight layout
+# engine, but positioned in figure coordinates
+ax = pyplot.gca()
+ax_inset = ax.inset_axes((0.5, 0.55, 0.3, 0.3), transform=fig.transFigure)
 ax_inset.plot(Tl[:100]-273.15, vl[:100]*1000., 'k-', linewidth=1)
 
 ax_inset.set_xlim(0, 10)

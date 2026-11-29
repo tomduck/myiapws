@@ -66,8 +66,7 @@ for p, T in zip(ps, Ts):
 for Tstar, pstar in \
     zip([273.16, 251.165, 256.164, 273.31, 355, 647.096], \
         [611.657e-6, 208.566, 350.1, 632.4, 2216, 22.064]):
-    color = 'k' if Tstar == 647.096 else 'k'
-    pyplot.plot([Tstar-T0], [pstar], 'ko', markersize=4, color=color)
+    pyplot.plot([Tstar-T0], [pstar], 'ko', markersize=4)
 
 # Triple point and critical point labels
 pyplot.text(290-T0, 1e-4, 'Triple\npoint', fontsize=9)
@@ -124,7 +123,9 @@ Ts = [numpy.linspace(273.12, 273.16, 100),
       numpy.linspace(273.16, 273.20, 100)]
 
 # Axes
-ax_inset = fig.add_axes((0.6, 0.25, 0.3, 0.2))
+# (A child of the main axes, so that it works with the tight layout engine,
+# but positioned in figure coordinates)
+ax_inset = ax.inset_axes((0.6, 0.25, 0.3, 0.2), transform=fig.transFigure)
 
 # Coexistence curves
 for p, T in zip(ps, Ts):
@@ -137,8 +138,8 @@ ax_inset.plot(273.16-T0, 611.657e-6, 'ko', markersize=4)
 ax_inset.plot([200.-T0, 720.-T0], [101.325e-3]*2, 'k:', linewidth=1)
 
 # Solid and liquid markers
-pyplot.text(273.135-T0, 5.e-3, 'S', fontsize=9)
-pyplot.text(273.168-T0, 5.e-3, 'L', fontsize=9)
+ax_inset.text(273.135-T0, 5.e-3, 'S', fontsize=9)
+ax_inset.text(273.168-T0, 5.e-3, 'L', fontsize=9)
 
 # x-axis ticks and labels
 ax_inset.set_xticks([273.13-T0, 273.15-T0, 273.17-T0])
