@@ -32,7 +32,7 @@ References:
 
       IAPWS, 2009.
 
-      http://iapws.org/relguide/Ice-Rev2009.pdf
+      https://iapws.org/technical-guidance/release/Ice-2009
 """
 
 # pylint: disable=invalid-name

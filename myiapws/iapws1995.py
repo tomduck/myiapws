@@ -37,14 +37,14 @@ References:
 
       IAPWS, 2014.
 
-      http://iapws.org/relguide/IAPWS95-2014.pdf
+      https://iapws.org/technical-guidance/release/IAPWS-95
 
   [2] The IAPWS formulation 1995 for the thermodynamic properties of
       ordinary water substance for general and scientific use
 
       Wagner, W., and A. Pruss, J. Phys. Chem. Ref. Data, 31, 387-535, 2002.
 
-      http://www.nist.gov/data/PDFfiles/jpcrd617.pdf
+      https://doi.org/10.1063/1.1461829
 
   [3] A reliable and useful method to determine the saturation state from
       Helmholtz energy equations of state

@@ -2,17 +2,17 @@
 myiapws
 =======
 
-Myiapws is a python library for the calculation of thermophysical properties of water.  It is an implementation of certain formulations from the [International Association for the Properties of Water and Steam](http://www.iapws.org/) (IAPWS).
+Myiapws is a python library for the calculation of thermophysical properties of water.  It is an implementation of certain formulations from the [International Association for the Properties of Water and Steam](https://iapws.org/) (IAPWS).
 
-The primary use of the library is as an educational tool.  The publications describing the formulations map directly to the code.  The interfaces are simple, fully pythonic and [numpy](http://www.numpy.org/)-capable.
+The primary use of the library is as an educational tool.  The publications describing the formulations map directly to the code.  The interfaces are simple, fully pythonic and [numpy](https://numpy.org/)-capable.  Functions are type-annotated: scalar input gives a float, and array input gives a numpy array.
 
-Developers interested in an advanced thermodynamics package covering over 100 fluids should check out [CoolProp](http://www.coolprop.org/).
+Developers interested in an advanced thermodynamics package covering over 100 fluids should check out [CoolProp](https://coolprop.org/).
 
 
 Installation
 ------------
 
-Install with
+Myiapws requires Python 3.10 or later.  Install with
 
 ~~~
 $ pip3 install git+https://github.com/tomduck/myiapws.git
@@ -23,7 +23,7 @@ Alternatively, download the source and run `pip3 install .` from the project roo
 The example scripts in `examples/` additionally require `matplotlib` (3.6 or later) and `scipy`.
 Pull them in with the `examples` extra, e.g. `pip3 install ".[examples]"` from the project root.
 
-The library should be tested (as a normal user) by executing
+The library should be tested by executing
 
 ~~~
 $ cd test
@@ -38,13 +38,13 @@ Modules
 
 The available modules are as follows:
 
-  * `myiapws.iapws1992`: Thermodynamic properties on the coexistence curve of liquid water and vapor.  ([REF](http://www.iapws.org/relguide/supsat.pdf))
+  * `myiapws.iapws1992`: Thermodynamic properties on the coexistence curve of liquid water and vapor.  ([REF](https://iapws.org/technical-guidance/release/Supp-sat))
 
-  * `myiapws.iapws1995`: Thermodynamic properties of ordinary water substance (liquid and gas).  The fundamental equation is in Helmholtz representation, and so all properties are functions of temperature and density. ([REF](http://iapws.org/relguide/IAPWS95-2014.pdf))
+  * `myiapws.iapws1995`: Thermodynamic properties of ordinary water substance (liquid and gas).  The fundamental equation is in Helmholtz representation, and so all properties are functions of temperature and density. ([REF](https://iapws.org/technical-guidance/release/IAPWS-95))
 
-  * `myiapws.iapws2006`: Thermodynamic properties of ice Ih.  The fundamental equation is in Gibbs representation, and so all properties are functions of temperature and pressure. ([REF](http://iapws.org/relguide/Ice-Rev2009.pdf))
+  * `myiapws.iapws2006`: Thermodynamic properties of ice Ih.  The fundamental equation is in Gibbs representation, and so all properties are functions of temperature and pressure. ([REF](https://iapws.org/technical-guidance/release/Ice-2009))
 
-  * `myiapws.iapws2011`: Melting and sublimation pressures of liquid water and ice as a function of temperature. ([REF](http://www.iapws.org/relguide/MeltSub2011.pdf))
+  * `myiapws.iapws2011`: Melting and sublimation pressures of liquid water and ice as a function of temperature. ([REF](https://iapws.org/technical-guidance/release/MeltSub))
 
 The modules are internally documented.  Execute `help(<module-name>)` at the python prompt to get full descriptions of each API.
 

@@ -33,7 +33,7 @@ References:
 
       IAPWS, 1992.
 
-      http://www.iapws.org/relguide/supsat.pdf
+      https://iapws.org/technical-guidance/release/Supp-sat
 """
 
 # pylint: disable=invalid-name

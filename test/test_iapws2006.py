@@ -26,7 +26,7 @@
 #
 #      IAPWS, 2009.
 #
-#      http://iapws.org/relguide/Ice-Rev2009.pdf
+#      https://iapws.org/technical-guidance/release/Ice-2009
 
 # Test data from both references [1] are used.
 

@@ -29,7 +29,7 @@
 #
 #       IAPWS, 2011.
 #
-#       http://www.iapws.org/relguide/MeltSub2011.pdf
+#       https://iapws.org/technical-guidance/release/MeltSub
 
 # pylint: disable=invalid-name
 # pylint: disable=wildcard-import, unused-wildcard-import
