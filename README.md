@@ -23,6 +23,15 @@ Alternatively, download the source and run `pip3 install .` from the project roo
 The example scripts in `examples/` additionally require `matplotlib` (3.6 or later) and `scipy`.
 Pull them in with the `examples` extra, e.g. `pip3 install ".[examples]"` from the project root.
 
+For development, make an editable install from the project root with
+
+~~~
+$ python3 -m pip install -e . --user --config-settings editable_mode=compat
+~~~
+
+The `compat` editable mode installs a plain path entry pointing at the source tree, which static
+analysis tools such as pyright and pylint can follow.
+
 The library should be tested by executing
 
 ~~~
