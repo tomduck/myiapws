@@ -42,7 +42,6 @@
 # pylint: disable=invalid-name, protected-access
 # pylint: disable=wildcard-import, unused-wildcard-import
 
-import sys
 import unittest
 
 import numpy
@@ -50,19 +49,10 @@ import numpy
 from myiapws import iapws1995
 from myiapws.iapws1995 import *
 
-_VERBOSE = False  # Flag for unit test verbosity
+from testcase import TestCase
 
-class Test_public(unittest.TestCase):
+class Test_public(TestCase):
     """Tests the public API."""
-
-    def assert_close(self, v1, v2, rtol=1.e-8, atol=0.):
-        """Asserts scalar or array values v1 and v2 are close."""
-        isclose = numpy.isclose(v1, v2, rtol=rtol, atol=atol)
-        if numpy.isscalar(isclose):
-            self.assert_(isclose)
-        else:
-            self.assert_(isclose.all())
-
 
     def test_f(self):
         """Tests the Hemlholtz potential f(rho, T)."""
@@ -515,15 +505,10 @@ class Test_public(unittest.TestCase):
                                  286.51], rtol=1.e-4)
 
 
-class Test_private(unittest.TestCase):
+class Test_private(TestCase):
     """Tests the private API."""
 
     # See Table 6 in [1] and Table 6.6 in [2] (pg. 436).
-
-    def assert_close(self, v1, v2, rtol=1.e-8, atol=0.):
-        """Asserts scalar values v1 and v2 are close."""
-        isclose = numpy.isclose(v1, v2, rtol=rtol, atol=atol)
-        self.assert_(isclose)
 
     def test_arrays(self):
         """Tests array lengths."""
@@ -610,25 +595,5 @@ class Test_private(unittest.TestCase):
                           -0.133214720e1)
 
 
-def run_tests():
-    """Runs unit tests on this module."""
-
-    Nerrors = 0
-    Nfailures = 0
-
-    for Test in [Test_public, Test_private]:
-        suite = unittest.makeSuite(Test)
-        result = unittest.TextTestRunner(verbosity=2 if _VERBOSE else 1)\
-          .run(suite)
-        Nerrors += len(result.errors)
-        Nfailures += len(result.failures)
-
-    if Nerrors or Nfailures:
-        print('\n\nSummary: %d errors and %d failures reported\n'%\
-            (Nerrors, Nfailures))
-
-    return Nerrors+Nfailures
-
-
 if __name__ == '__main__':
-    sys.exit(run_tests())
+    unittest.main()

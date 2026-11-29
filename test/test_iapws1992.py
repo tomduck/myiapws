@@ -34,7 +34,6 @@
 # pylint: disable=invalid-name, protected-access
 # pylint: disable=wildcard-import, unused-wildcard-import
 
-import sys
 import unittest
 
 import numpy
@@ -42,24 +41,16 @@ import numpy
 from myiapws import iapws1992
 from myiapws.iapws1992 import *
 
-_VERBOSE = False  # Flag for unit test verbosity
+from testcase import TestCase
 
 
-class Test_public(unittest.TestCase):
+class Test_public(TestCase):
     """Tests public API."""
 
     T1 = 273.16
     T2 = 373.1243
     T3 = 647.096
     T = numpy.array([273.16, 373.1243, 647.096])
-
-    def assert_close(self, v1, v2, rtol=1.e-8, atol=0.):
-        """Asserts scalars or arrays v1 and v2 are close."""
-        isclose = numpy.isclose(v1, v2, rtol=rtol, atol=atol)
-        if numpy.isscalar(isclose):
-            self.assert_(isclose)
-        else:
-            self.assert_(isclose.all())
 
     def test_psat(self):
         """Tests the saturation pressure."""
@@ -127,20 +118,12 @@ class Test_public(unittest.TestCase):
                           rtol=1.e-4)
 
 
-class Test_private(unittest.TestCase):
+class Test_private(TestCase):
     """Tests private functions."""
 
     T1 = 273.16
     T2 = 373.1243
     T3 = 647.096
-
-    def assert_close(self, v1, v2, rtol=1.e-8, atol=0.):
-        """Asserts scalars or arrays v1 and v2 are close."""
-        isclose = numpy.isclose(v1, v2, rtol=rtol, atol=atol)
-        if numpy.isscalar(isclose):
-            self.assert_(isclose)
-        else:
-            self.assert_(isclose.all())
 
     def test_alpha(self):
         """Tests auxiliary quantity for specific enthalpy."""
@@ -155,24 +138,5 @@ class Test_private(unittest.TestCase):
         self.assert_close(iapws1992._phi(self.T3), 3.578e3, rtol=1.e-4)
 
 
-def run_tests():
-    """Runs the unit tests."""
-    Nerrors = 0
-    Nfailures = 0
-
-    for Test in [Test_public, Test_private]:
-        suite = unittest.makeSuite(Test)
-        result = unittest.TextTestRunner(verbosity=2 if _VERBOSE else 1)\
-          .run(suite)
-        Nerrors += len(result.errors)
-        Nfailures += len(result.failures)
-
-    if Nerrors or Nfailures:
-        print('\n\nSummary: %d errors and %d failures reported\n'%\
-            (Nerrors, Nfailures))
-
-    return Nerrors+Nfailures
-
-
 if __name__ == '__main__':
-    sys.exit(run_tests())
+    unittest.main()

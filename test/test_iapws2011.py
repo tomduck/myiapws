@@ -35,25 +35,14 @@
 # pylint: disable=wildcard-import, unused-wildcard-import
 
 import unittest
-import sys
-
-import numpy
 
 from myiapws.iapws2011 import *
 
-_VERBOSE = False  # Flag for unit test verbosity
+from testcase import TestCase
 
 
-class Test_public(unittest.TestCase):
+class Test_public(TestCase):
     """Tests public API."""
-
-    def assert_close(self, v1, v2, rtol=1.e-8, atol=0.):
-        """Asserts scalars or arrays v1 and v2 are close."""
-        isclose = numpy.isclose(v1, v2, rtol=rtol, atol=atol)
-        if numpy.isscalar(isclose):
-            self.assert_(isclose)
-        else:
-            self.assert_(isclose.all())
 
     def test_all(self):
         """Test all of the functions."""
@@ -65,24 +54,5 @@ class Test_public(unittest.TestCase):
         self.assert_close(psubl_ice_Ih(230), 8.94735, rtol=1.e-6)
 
 
-def run_tests():
-    """Runs the unit tests."""
-    Nerrors = 0
-    Nfailures = 0
-
-    for Test in [Test_public]:
-        suite = unittest.makeSuite(Test)
-        result = unittest.TextTestRunner(verbosity=2 if _VERBOSE else 1)\
-          .run(suite)
-        Nerrors += len(result.errors)
-        Nfailures += len(result.failures)
-
-    if Nerrors or Nfailures:
-        print('\n\nSummary: %d errors and %d failures reported\n'%\
-            (Nerrors, Nfailures))
-
-    return Nerrors+Nfailures
-
-
 if __name__ == '__main__':
-    sys.exit(run_tests())
+    unittest.main()
