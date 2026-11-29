@@ -380,6 +380,32 @@ class Test_public(TestCase):
     def test_C(self):
         """Tests third virial coefficient, C(T)."""
 
+        def get_C(rho, T):
+            """Returns C estimated from the virial expansion of p."""
+            # The virial expansion of the compression factor is
+            # Z = p/(rho R T) = 1 + B rho + C rho^2 + D rho^3 + ..., so
+            # E(rho) = (Z - 1 - B rho)/rho^2 = C + D rho + ...  Richardson
+            # extrapolation 2 E(rho) - E(2 rho) removes the D rho term.
+            def E(rho):
+                return (p(rho, T)/(rho*R*T) - 1 - B(T)*rho)/rho**2
+            return 2*E(rho) - E(2*rho)
+
+        # The density must be low enough that the higher-order terms are
+        # negligible, but not so low that round-off error in Z - 1 - B rho
+        # dominates.  The best choice depends on T (C changes sign near
+        # 690 K).  Densities are in kg/m^3.
+
+        self.assert_close(C(Tt), get_C(1.e-4, Tt), rtol=1.e-5)
+        self.assert_close(C(300), get_C(1.e-3, 300), rtol=1.e-5)
+        self.assert_close(C(400), get_C(1.e-3, 400), rtol=1.e-5)
+        self.assert_close(C(500), get_C(1.e-2, 500), rtol=1.e-5)
+        self.assert_close(C(600), get_C(1.e-2, 600), rtol=1.e-5)
+        self.assert_close(C(Tc), get_C(1.e-2, Tc), rtol=1.e-5)
+        self.assert_close(C(700), get_C(1.e-2, 700), rtol=1.e-5)
+        self.assert_close(C(800), get_C(1.e-2, 800), rtol=1.e-5)
+        self.assert_close(C(900), get_C(1.e-2, 900), rtol=1.e-5)
+        self.assert_close(C(1000), get_C(1.e-1, 1000), rtol=1.e-5)
+
 
     # pylint: disable=too-many-statements
     def test_rhosat(self):
