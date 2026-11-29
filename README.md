@@ -56,20 +56,20 @@ It is frequently not trivial to draw thermodynamic diagrams given the fundamenta
 
 Code for the following plots may be found in the `examples/` directory:
 
-![Heat capacity of liquid water at normal pressure.](https://rawgit.com/tomduck/myiapws/master/images/cp.svg)
+![Heat capacity of liquid water at normal pressure.](https://raw.githubusercontent.com/tomduck/myiapws/refs/heads/main/images/cp.svg)
 
-![Isobaric thermal expansion coefficient of liquid water at normal pressure.](https://rawgit.com/tomduck/myiapws/master/images/alpha.svg)
+![Isobaric thermal expansion coefficient of liquid water at normal pressure.](https://raw.githubusercontent.com/tomduck/myiapws/refs/heads/main/images/alpha.svg)
 
-![Specific volume of liquid water and ice at normal pressure.](https://rawgit.com/tomduck/myiapws/master/images/v.svg)
+![Specific volume of liquid water and ice at normal pressure.](https://raw.githubusercontent.com/tomduck/myiapws/refs/heads/main/images/v.svg)
 
-![Enthalpies for saturated states.](https://rawgit.com/tomduck/myiapws/master/images/hsat.svg)
+![Enthalpies for saturated states.](https://raw.githubusercontent.com/tomduck/myiapws/refs/heads/main/images/hsat.svg)
 
-![Enthalpies of transformation.](https://rawgit.com/tomduck/myiapws/master/images/l.svg)
+![Enthalpies of transformation.](https://raw.githubusercontent.com/tomduck/myiapws/refs/heads/main/images/l.svg)
 
-![Pressure-volume isotherms.](https://rawgit.com/tomduck/myiapws/master/images/pv.svg)
+![Pressure-volume isotherms.](https://raw.githubusercontent.com/tomduck/myiapws/refs/heads/main/images/pv.svg)
 
-![Temperature-entropy isobars.](https://rawgit.com/tomduck/myiapws/master/images/Ts.svg)
+![Temperature-entropy isobars.](https://raw.githubusercontent.com/tomduck/myiapws/refs/heads/main/images/Ts.svg)
 
-![Mollier diagram.](https://rawgit.com/tomduck/myiapws/master/images/mollier.svg)
+![Mollier diagram.](https://raw.githubusercontent.com/tomduck/myiapws/refs/heads/main/images/mollier.svg)
 
-![Coexistence curves.](https://rawgit.com/tomduck/myiapws/master/images/coexistence-curves.svg)
+![Coexistence curves.](https://raw.githubusercontent.com/tomduck/myiapws/refs/heads/main/images/coexistence-curves.svg)
