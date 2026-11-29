@@ -131,7 +131,7 @@ psat2 = iapws2011.psubl_ice_Ih(Ts_)
 # pylint: disable=cell-var-from-loop
 rhosat_vapor2 = numpy.array([newton(lambda rho_: iapws1995.p(rho_, T) - p, \
                              p/(iapws1995.R*T)) for T, p in zip(Ts_, psat2)])
-rhosat_solid2 = iapws2006.rho(Ts_, p)
+rhosat_solid2 = iapws2006.rho(Ts_, psat2)
 
 
 ## Plotting ##
