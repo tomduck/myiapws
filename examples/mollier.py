@@ -30,6 +30,7 @@ from typing import cast
 import numpy
 from scipy.optimize import newton, brentq
 from matplotlib import pyplot
+from matplotlib.path import Path
 
 from myiapws import iapws1992, iapws1995
 
@@ -200,6 +201,51 @@ pyplot.ylim(1, 4)
 
 pyplot.xlabel(r'Entropy (kJ/K/kg)')
 pyplot.ylabel(r'Enthalpy (MJ/kg)')
+
+# Isobar and isotherm labels: text, position (kJ/K/kg, MJ/kg) and rotation
+# (degrees).  The subcritical isobars are labelled in the two-phase region.
+# Most isotherms are labelled on their liquid (left) branches, where they are
+# well separated; the 10 and 50 degC isotherms only appear at the right, where
+# their plateaus are crowded, so they get arrows instead.
+
+def box(x0: float, y0: float, width: float, height: float,
+        mutation_size: float) -> Path:
+    """Returns a label box padded horizontally but not vertically, so that
+    it hides as little of any neighbouring line as possible."""
+    pad = 0.2*mutation_size
+    x1, y1 = x0 + width + pad, y0 + height
+    x0 -= pad
+    return Path([(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)],
+                closed=True)
+
+bbox = {'boxstyle': box, 'ec': '1', 'fc': '1'}
+labels = [
+    # Isobars
+    ('1 kPa', 6.5, 1.82, 31),
+    ('10 kPa', 7.0, 2.22, 35),
+    ('100 kPa', 6.4, 2.32, 39),
+    ('1 MPa', 7.6, 3.36, 57),
+    (r'$\mathregular{p_c}$', 6.6, 3.67, 64),
+    ('100 MPa', 5.4, 3.08, 63),
+    ('500 MPa', 4.45, 2.88, 64),
+    ('2000 MPa', 3.45, 3.51, 62),
+    # Isotherms
+    (r'100 $\mathregular{^{\circ}C}$', 0.43, 2.2, 99),
+    (r'200 $\mathregular{^{\circ}C}$', 1.09, 3.2, 97),
+    (r'300 $\mathregular{^{\circ}C}$', 1.88, 3.2, 98),
+    (r'500 $\mathregular{^{\circ}C}$', 3.37, 2.75, 105),
+    (r'800 $\mathregular{^{\circ}C}$', 4.68, 3.58, 117),
+]
+for label, x, y, rotation in labels:
+    pyplot.text(x, y, label, size=8, color='k', ha='center', va='center',
+                bbox=bbox, rotation=rotation)
+ax = pyplot.gca()
+ax.annotate(r'10 $\mathregular{^{\circ}C}$', xy=(9.6, 2.52), xytext=(8.9, 1.8),
+            arrowprops={'facecolor': 'black', 'shrink': 0.0, 'width': 0.1,
+                        'headwidth': 2, 'headlength': 2}, size=8)
+ax.annotate(r'50 $\mathregular{^{\circ}C}$', xy=(8.6, 2.59), xytext=(7.5, 1.8),
+            arrowprops={'facecolor': 'black', 'shrink': 0.0, 'width': 0.1,
+                        'headwidth': 2, 'headlength': 2}, size=8)
 
 
 if path:
